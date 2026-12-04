@@ -245,7 +245,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .mode{border:2px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
 .mode h3{font-size:22px;font-weight:800}
 .mode p{color:var(--mute);margin:6px 0 14px}
-#ename{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px;min-height:48px;font-size:16px;margin:12px 0 4px}
+#ename,#estat{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px;min-height:48px;font-size:16px;margin:12px 0 4px}
 </style>
 <style>
 .zk{padding-block:28px 56px}.zk h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
@@ -296,7 +296,8 @@ dialog#edlg::backdrop{background:rgba(5,12,28,.7)}
 <dialog id="edlg" aria-labelledby="edlgT"><form method="dialog" id="eform" style="position:relative">
 <button class="x" type="button" data-close="1" aria-label="Закрыть">×</button>
 <h3 id="edlgT"></h3><p class="meta">Код одноразовый: сгорает сразу после входа. Не обновляй страницу во время экзамена.</p>
-<label for="ename" class="meta">Имя Фамилия | Статик</label><input id="ename" class="inp" placeholder="Иван Иванов | 12345" autocomplete="off" required>
+<label for="ename" class="meta">Имя Фамилия</label><input id="ename" class="inp" placeholder="Иван Иванов" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="40" required>
+<label for="estat" class="meta" style="display:block;margin-top:10px">Статик</label><input id="estat" class="inp" placeholder="123-456" inputmode="numeric" autocomplete="off" maxlength="7" required style="letter-spacing:.08em">
 <label for="ecode" class="meta" style="display:block;margin-top:10px">Код от инструктора</label><input id="ecode" class="inp" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" required style="font-size:22px;letter-spacing:.12em;text-transform:uppercase">
 <div class="erow"><button class="btn" type="submit" id="ego">Начать экзамен</button></div><div class="msg err" id="eerr" role="alert"></div>
 </form></dialog>
@@ -425,8 +426,12 @@ window.addEventListener('blur',onLeave);
 function ansDone(q,a){return q.t==='text'?!!(a&&a.trim()):q.t==='many'?Array.isArray(a)&&a.length>0:q.t==='order'?true:Number.isInteger(a)}
 function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(E.st!=='run')return;const left=E.deadline-Date.now();if(left<=0){submitExam(true);return}const t=$('#tmr');if(t){const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0');t.classList.toggle('low',left<120000)}},500)}
 async function startExam(){
-  const code=$('#ecode').value.trim(),name=$('#ename').value.trim(),err=$('#eerr'),go=$('#ego');
-  if(name.length<3){err.textContent='Укажи «Имя Фамилия | Статик»';return}
+  const fio=$('#ename').value.trim().replace(/\s+/g,' '),stat=$('#estat').value.trim(),code=$('#ecode').value.trim(),err=$('#eerr'),go=$('#ego');
+  const W='[А-ЯЁA-Z][а-яёa-z]+(?:-[А-ЯЁA-Z][а-яёa-z]+)?';
+  if(!new RegExp('^'+W+' '+W+'$').test(fio)){err.textContent='Имя и фамилия: два слова с большой буквы, например «Иван Иванов»';$('#ename').focus();return}
+  if(!/^\d{3}-\d{3}$/.test(stat)){err.textContent='Статик в формате 123-456';$('#estat').focus();return}
+  const name=fio+' | '+stat;
+  try{localStorage.setItem('uvd_exam_id',JSON.stringify({fio,stat}))}catch(e){}
   if(!/^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(code)){err.textContent='Введи код в формате ABCD-1234';return}
   err.textContent='';go.disabled=true;go.textContent='Проверяю код…';
   try{const j=await api('/api/start',{code,name,test:E.want});Object.assign(E,{leaves:0,st:'run',sid:j.sid,title:j.title,qs:j.qs,i:0,deadline:Date.now()+j.time*60000,name,res:null,busy:false,err:''});
@@ -485,7 +490,10 @@ $('#exam').addEventListener('click',e=>{
 });
 $('#eform').addEventListener('submit',e=>{e.preventDefault();startExam()});
 $('#edlg').addEventListener('click',e=>{if(e.target.dataset.close||e.target.id==='edlg')$('#edlg').close()});
-$('#dep').addEventListener('click',e=>{const b=e.target.closest('[data-exam]');if(!b)return;if(E.st==='run'){location.hash='exam';return}E.want=b.dataset.exam;$('#edlgT').textContent=b.dataset.title;$('#eerr').textContent='';$('#ecode').value='';$('#edlg').showModal();($('#ename').value?$('#ecode'):$('#ename')).focus()});
+$('#estat').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d});
+$('#ename').addEventListener('blur',e=>{e.target.value=e.target.value.trim().replace(/\s+/g,' ').split(' ').map(w=>w.split('-').map(p=>p?p[0].toUpperCase()+p.slice(1).toLowerCase():p).join('-')).join(' ')});
+try{const v=JSON.parse(localStorage.getItem('uvd_exam_id')||'null');if(v){$('#ename').value=v.fio||'';$('#estat').value=v.stat||''}}catch(e){}
+$('#dep').addEventListener('click',e=>{const b=e.target.closest('[data-exam]');if(!b)return;if(E.st==='run'){location.hash='exam';return}E.want=b.dataset.exam;$('#edlgT').textContent=b.dataset.title;$('#eerr').textContent='';$('#ecode').value='';$('#edlg').showModal();(!$('#ename').value?$('#ename'):!$('#estat').value?$('#estat'):$('#ecode')).focus()});
 window.addEventListener('beforeunload',e=>{if(E.st==='run'){e.preventDefault();e.returnValue=''}});
 
 /* кабинет инструктора */
