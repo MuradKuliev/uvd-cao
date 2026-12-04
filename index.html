@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Центр УВД по ЦАО</title>
+<meta name="description" content="Справочник и экзамены УВД по ЦАО: устав, УК, КоАП, ПК, тен-коды, экзамены отделов.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Центр УВД по ЦАО">
+<meta property="og:title" content="Центр УВД по ЦАО">
+<meta property="og:description" content="Устав, УК, КоАП, ПК, тен-коды и экзамены отделов в одном месте.">
+<meta property="og:url" content="https://muradkuliev.github.io/uvd-cao/">
+<meta property="og:image" content="https://muradkuliev.github.io/uvd-cao/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1550a8">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="УВД ЦАО">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -86,7 +102,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 <main id="v-home" class="view">
   <section class="hero"><img class="kreml" src="skyline.webp" alt="" aria-hidden="true" width="2448" height="620"><div class="wrap">
     <h1>Найди статью, код или правило за пару секунд</h1>
-    <p>Внутренний устав, УК, КоАП, Процессуальный кодекс и тен-коды в одном поиске. Полные тексты — в разделе «Законодательство». Ищи по номеру («67», «10-80») или по словам («права задержанного»).</p>
+    <p>Внутренний устав, УК, КоАП, Процессуальный кодекс и тен-коды в одном поиске. Полные тексты — в разделе «Законодательство». Ищи по номеру («67», «10-80») или простыми словами («маска», «обматерил», «убежал»).</p>
     <form class="sbox" id="sform" role="search">
       <input id="q" type="search" placeholder="Например: неповиновение, 93, отпуск, 10-23" autocomplete="off" aria-label="Поиск">
       <select id="scope" aria-label="Где искать"><option value="all">Везде</option><option value="ustav">Устав</option><option value="uk">УК</option><option value="koap">КоАП</option><option value="pk">ПК</option><option value="codes">Коды</option></select>
@@ -98,6 +114,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 </main>
 
 <style>
+.syn{border-left:4px solid var(--blue);padding-left:14px;margin:10px 0 6px}
 .about{padding-block:0 32px}.about p{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 .doc{padding-block:28px 56px;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px}
 .doc h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:6px}
@@ -320,6 +337,33 @@ function all(){
   for(const c of D.codes.concat(D.sit))out.push(['codes',{n:c[0],title:c[1],t:'',ch:''}]);
   return out;
 }
+const SYN=[
+ [/маск|балаклав|скрыва\S* лиц|закрыл\S* лиц/,['koap|8.12']],
+ [/мат(ер|ю|ом|ы\b)|нецензур|обматер|оскорб|обозвал|послал/,['uk|91','koap|5.2','koap|8.1']],
+ [/убежал|убега|сбежал|скрыл\S*ся|погон|не останов|уехал от/,['koap|8.7','uk|87']],
+ [/не подчин|неподчин|игнор\S* требован|отказ\S* выполн|не слуша/,['koap|8.7']],
+ [/меша|помех|отвлека/,['uk|93']],
+ [/удар|избил|бь[её]т|побои|драк|толкнул/,['koap|8.2','uk|90']],
+ [/напал на (сотруд|полиц|мент|копа)|ударил (сотруд|полиц|копа|мента)/,['uk|90','uk|89']],
+ [/украл|кража|стащил|своровал/,['uk|44']],
+ [/ограб|грабеж|грабёж|отобрал/,['uk|46','uk|47']],
+ [/угнал|угон|чуж\S* (машин|авто|тачк)/,['uk|49','koap|7.3']],
+ [/оружи|ствол|пушк|автомат|пистолет|патрон/,['uk|63']],
+ [/нож|холодн|катан|бита/,['koap|8.13']],
+ [/нарко|травк|трав[аы]|косяк|закладк|порошок/,['uk|64']],
+ [/бух|пьян|алкогол|распива|пиво|водк/,['koap|8.3']],
+ [/кури|сигарет|вейп/,['koap|8.14']],
+ [/взятк|откат|подкуп|занес|занёс/,['uk|79']],
+ [/хулиган/,['uk|61','koap|8.1']],
+ [/документ|паспорт|удостоверен|фальш|поддел/,['uk|92']],
+ [/штраф/,['uk|67']],
+ [/адвокат|звонок|позвонить|права задерж/,['pk|8']],
+ [/головн\S* убор|шапк|кепк/,['ustav|6.38']],
+ [/стрел|открыл огонь|тайзер|шокер|дубинк|наручник|примен\S* сил/,['pk|25','pk|24','pk|26']],
+ [/обыск|обшмон|досмотр/,['pk|19']],
+ [/задерж\S* как|как задерж|порядок задерж/,['pk|10']],
+];
+function synHits(raw){const out=[],seen=new Set();for(const [re,refs] of SYN){if(!re.test(raw))continue;for(const r of refs){if(seen.has(r))continue;seen.add(r);const[k,n]=r.split('|');const a=(D[k]||[]).find(x=>String(x.n)===n);if(a)out.push([k,a])}}return out}
 function search(){
   const raw=$('#q').value.trim().toLowerCase(),scope=$('#scope').value,box=$('#results');
   if(!D){box.innerHTML='<div class="empty">Загрузка документов…</div>';return}
@@ -332,8 +376,12 @@ function search(){
     if(n===raw||n==='код '+raw.replace('код','').trim())s+=100;else if(isNum&&(n.startsWith(raw+'.')||n.startsWith(raw+'-')))s+=60;
     if(!isNum||s===0){let ok=true;for(const w of terms){if(h.includes(w)||n.includes(w)){s+=10+(String(a.title||'').toLowerCase().includes(w)?15:0)}else ok=false}if(!ok&&s<100)s=0}
     return [s,k,a]}).filter(r=>r[0]>0).sort((x,y)=>y[0]-x[0]);
-  const shown=rows.slice(0,40);
-  box.innerHTML=`<div class="meta">Найдено: ${rows.length}${rows.length>40?' · показаны первые 40':''}</div>`+(shown.length?shown.map(([s,k,a])=>artHTML(k,a,terms,false)).join(''):'<div class="empty">Ничего не нашлось. Попробуй другое слово или номер статьи.</div>');
+  const syn=isNum?[]:synHits(raw).filter(([k])=>scope==='all'||scope===k);
+  const synSet=new Set(syn.map(([k,a])=>k+'|'+a.n));
+  rows=rows.filter(([s,k,a])=>!synSet.has(k+'|'+a.n));
+  const shown=rows.slice(0,40),total=rows.length+syn.length;
+  const synHTML=syn.length?`<div class="syn"><div class="meta"><b>Похоже, ты ищешь:</b></div>${syn.map(([k,a])=>artHTML(k,a,[],false)).join('')}</div>`:'';
+  box.innerHTML=`<div class="meta">Найдено: ${total}${rows.length>40?' · показаны первые 40':''}</div>`+synHTML+(shown.length?(syn.length?'<div class="meta" style="margin-top:18px"><b>Совпадения в тексте:</b></div>':'')+shown.map(([s,k,a])=>artHTML(k,a,terms,false)).join(''):(syn.length?'':'<div class="empty">Ничего не нашлось. Попробуй другое слово или номер статьи.</div>'));
 }
 
 const CHIPS=[['Права задержанного','права задержанного'],['Основания задержания','основания для задержания'],['Неуплата штрафа','67'],['Отпуск','отпуск'],['Головной убор','головной убор'],['Неповиновение','неповиновение'],['Погоня','погоня']];
@@ -369,8 +417,11 @@ async function api(p,b){
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error(j.error||'Ошибка сервера');return j;
 }
-const E={want:'',st:'menu',sid:'',title:'',qs:[],i:0,ans:[],deadline:0,name:'',res:null,err:'',busy:false};
-let tick=null;
+const E={leaves:0,want:'',st:'menu',sid:'',title:'',qs:[],i:0,ans:[],deadline:0,name:'',res:null,err:'',busy:false};
+let tick=null,lastLeave=0;
+function onLeave(){if(E.st!=='run')return;const now=Date.now();if(now-lastLeave<1500)return;lastLeave=now;E.leaves++;const w=$('#lvw');if(w)w.textContent='Ты покидал экзамен: '+E.leaves+' раз(а). Это видно инструктору.'}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')onLeave()});
+window.addEventListener('blur',onLeave);
 function ansDone(q,a){return q.t==='text'?!!(a&&a.trim()):q.t==='many'?Array.isArray(a)&&a.length>0:q.t==='order'?true:Number.isInteger(a)}
 function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(E.st!=='run')return;const left=E.deadline-Date.now();if(left<=0){submitExam(true);return}const t=$('#tmr');if(t){const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0');t.classList.toggle('low',left<120000)}},500)}
 async function startExam(){
@@ -378,7 +429,7 @@ async function startExam(){
   if(name.length<3){err.textContent='Укажи «Имя Фамилия | Статик»';return}
   if(!/^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(code)){err.textContent='Введи код в формате ABCD-1234';return}
   err.textContent='';go.disabled=true;go.textContent='Проверяю код…';
-  try{const j=await api('/api/start',{code,name,test:E.want});Object.assign(E,{st:'run',sid:j.sid,title:j.title,qs:j.qs,i:0,deadline:Date.now()+j.time*60000,name,res:null,busy:false,err:''});
+  try{const j=await api('/api/start',{code,name,test:E.want});Object.assign(E,{leaves:0,st:'run',sid:j.sid,title:j.title,qs:j.qs,i:0,deadline:Date.now()+j.time*60000,name,res:null,busy:false,err:''});
     E.ans=j.qs.map(q=>q.t==='order'?q.o.map((_,k)=>k):q.t==='many'?[]:q.t==='text'?'':null);$('#edlg').close();location.hash='exam';startTimer();renderExam()}
   catch(e){err.textContent=e.message}
   go.disabled=false;go.textContent='Начать экзамен';
@@ -387,7 +438,7 @@ async function submitExam(auto){
   if(E.st!=='run'||E.busy)return;
   if(!auto){const left=E.qs.filter((q,i)=>!ansDone(q,E.ans[i])).length;if(left&&!confirmLeft(left))return}
   E.busy=true;clearInterval(tick);renderExam();
-  try{E.res=await api('/api/submit',{sid:E.sid,answers:E.ans});E.st='done'}catch(e){E.err=e.message;E.st='done';E.res=null}
+  try{E.res=await api('/api/submit',{sid:E.sid,answers:E.ans,leaves:E.leaves});E.st='done'}catch(e){E.err=e.message;E.st='done';E.res=null}
   E.busy=false;renderExam();
 }
 let leftWarned=false;
@@ -406,6 +457,7 @@ function renderExam(){
     else if(q.t==='order')body='<p class="hint">Расставь по порядку стрелками: сверху — первое действие.</p>'+a.map((oi,pos)=>`<div class="ord"><b>${pos+1}</b><span>${esc(q.o[oi])}</span><button type="button" data-up="${pos}" aria-label="Выше"${pos===0?' disabled':''}>↑</button><button type="button" data-dn="${pos}" aria-label="Ниже"${pos===a.length-1?' disabled':''}>↓</button></div>`).join('');
     else body=`<p class="hint">Развёрнутый ответ своими словами. Его проверит инструктор.</p><textarea class="qtxt" id="qtxt" maxlength="1500">${esc(a||'')}</textarea>`;
     box.innerHTML=`<div class="ebar"><b>${E.i+1} / ${E.qs.length}</b><div class="prog"><i style="width:${(done/E.qs.length*100).toFixed(1)}%"></i></div><span class="timer" id="tmr">…</span></div>
+    <p class="hint" id="lvw" style="${E.leaves?'color:#c0392b;font-weight:600':''}">${E.leaves?'Ты покидал экзамен: '+E.leaves+' раз(а). Это видно инструктору.':'Не сворачивай вкладку и не переключайся на другие окна — каждый выход видит инструктор.'}</p>
     <div class="qcard"><div class="meta">${esc(E.title)} · вопрос ${E.i+1}</div><h3>${esc(q.q)}</h3>${body}
     <div class="erow"><button class="btn ghost" type="button" data-nav="-1"${E.i===0?' disabled':''}>Назад</button>${E.i<E.qs.length-1?'<button class="btn" type="button" data-nav="1">Далее</button>':''}<button class="btn ghost" type="button" data-fin="1" style="margin-left:auto"${E.busy?' disabled':''}>${E.busy?'Отправляю…':'Сдать'}</button></div>
     <div class="msg err" role="alert">${esc(E.err)}</div></div>`;
@@ -450,7 +502,7 @@ function renderInstr(){
   ${I.code?`<div style="margin-top:14px"><div class="meta">${esc(I.code.test)} · действует до ${new Date(I.code.exp).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}, одна попытка</div><div class="bigcode">${esc(I.code.code)}</div><button class="btn ghost" type="button" data-cc="1">Скопировать код</button> <span id="ccd" class="meta"></span></div>`:''}`:'<p class="meta">Для вашего отдела экзаменов пока нет.</p>'}
   <div class="msg err" role="alert">${esc(I.err)}</div></div>
   <div class="box"><h3 style="display:flex;justify-content:space-between;gap:10px;align-items:center">Результаты <button class="btn ghost" type="button" data-load="1">Обновить</button></h3>
-  ${res===null?'<p class="meta">Загрузка…</p>':res.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${res.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%${r.late?' · опоздал':''}<br><span class="meta">${Math.floor(r.dur/60)} мин ${r.dur%60} с</span>
+  ${res===null?'<p class="meta">Загрузка…</p>':res.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${res.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%${r.late?' · опоздал':''}${r.leaves?`<br><span class="bad">Покидал экзамен: ${r.leaves} раз(а)</span>`:''}<br><span class="meta">${Math.floor(r.dur/60)} мин ${r.dur%60} с</span>
   ${r.texts&&r.texts.length?`<details class="ta"><summary>Развёрнутые ответы (${r.texts.length})</summary>${r.texts.map(t=>`<p><b>${esc(t.q)}</b>\n${esc(t.a||'— нет ответа —')}</p>`).join('')}</details>`:''}
   ${r.wrong&&r.wrong.length?`<details class="ta"><summary>Ошибки (${r.wrong.length})</summary>${r.wrong.map(w=>`<p>${esc(w)}</p>`).join('')}</details>`:''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Пока никто не сдавал. Результаты хранятся 60 дней.</p>'}</div>`;
 }
@@ -465,7 +517,7 @@ $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button'
 });
 
 /* пост: напоминалка и доклады */
-const POSTS=['ЦГБ 3','Баларды','Холл','Передние ворота','Задние ворота'];
+const POSTS=['ЦГБ 3','Баларды','Холл','Передние ворота','Задние ворота','Дежурные'];
 const RANKS=['Рядовой','Младший сержант','Сержант','Старший сержант','Старшина','Прапорщик','Старший прапорщик'];
 const STEP=620000;
 const P={post:POSTS[0],dur:30,crew:1,rank:'Рядовой',fam:'',code:'1',cnt:1,run:false,ended:false,start:0,end:0,next:0,due:false,last:0};
