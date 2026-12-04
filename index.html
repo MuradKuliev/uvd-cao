@@ -93,7 +93,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 </main>
 
 <style>
-.doc{padding:28px 0 56px;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px}
+.doc{padding-block:28px 56px;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px}
 .doc h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:6px}
 .toc{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px}
 .toc input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;margin-bottom:8px}
@@ -109,7 +109,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 </div></main>
 
 <style>
-.codes{padding:28px 0 56px}
+.codes{padding-block:28px 56px}
 .codes h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:16px 0 30px}
 .code{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--bg)}
@@ -136,7 +136,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 </div></main>
 
 <style>
-.memo{padding:28px 0 56px}
+.memo{padding-block:28px 56px}
 .memo h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:16px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .mcard{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--bg)}
@@ -159,7 +159,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 </div></main>
 
 <style>
-.deps{padding:28px 0 56px}
+.deps{padding-block:28px 56px}
 .deps h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
 .dcard{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg);border-top:6px solid var(--blue)}
@@ -167,7 +167,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .dcard b{font-size:24px;font-weight:800;color:var(--blue)}
 .dcard span{font-size:15px;color:var(--mute)}
 .dcard small{margin-top:auto;font-size:14px;font-weight:700}
-.dep{padding:24px 0 56px}
+.dep{padding-block:24px 56px}
 .back{color:var(--blue);text-decoration:none;font-weight:700;display:inline-block;padding:8px 0}
 .dhead{background:var(--card);border-radius:18px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:8px 0 22px}
 .dhead h2{font-size:clamp(28px,4vw,44px);font-weight:800}
@@ -222,11 +222,11 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 #ename{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px;min-height:48px;font-size:16px;margin:12px 0 4px}
 </style>
 <style>
-.zk{padding:28px 0 56px}.zk h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.zk{padding-block:28px 56px}.zk h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .zgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
 .zcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:14px;padding:18px;background:var(--bg)}
 .zcard:hover{background:var(--card);border-color:var(--blue)}.zcard b{font-size:22px;font-weight:800;color:var(--blue)}.zcard span{color:var(--mute);font-size:15px}.zcard.r{border-left-color:var(--red)}.zcard.r b{color:var(--red)}
-.pt{padding:28px 0 56px;max-width:860px}.pt h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.pt{padding-block:28px 56px;max-width:860px}.pt h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}
 .frm label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
 .frm select,.frm input,.inp{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:48px;font-size:16px;width:100%}
@@ -237,7 +237,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .clock .due{border-color:var(--red);animation:blink 1s steps(2) infinite}.clock .due b{color:var(--red)}
 @keyframes blink{50%{background:color-mix(in srgb,var(--red) 14%,var(--bg))}}
 .alarm{position:fixed;inset:0;z-index:50;background:rgba(170,0,10,.92);color:#fff;display:grid;place-items:center;text-align:center;padding:24px}.alarm b{font-size:clamp(40px,9vw,90px);font-weight:800;display:block}.alarm p{font-size:20px;max-width:30ch;margin:8px auto 20px}
-.ins{padding:28px 0 56px;max-width:980px}.ins h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.ins{padding-block:28px 56px;max-width:980px}.ins h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .bigcode{font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:.08em;color:var(--blue);font-variant-numeric:tabular-nums;user-select:all}
 .tbl{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}.tbl th{color:var(--mute);font-weight:600;font-size:13px}
 .ok{color:#1f8a4c;font-weight:700}.bad{color:var(--red);font-weight:700}.wait{color:#b7791f;font-weight:700}
