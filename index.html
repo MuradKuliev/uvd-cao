@@ -47,7 +47,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
       <div><b>Центр УВД по ЦАО</b><span>Справочник и экзамены · игровая организация RMRP «Арбат»</span></div>
     </div>
     <nav id="nav" aria-label="Разделы">
-      <a href="#home">Поиск</a><a href="#zakon">Законодательство</a><a href="#otdely">Отделы</a><a href="#codes">Тен-коды</a><a href="#memo">Памятка</a><a href="#post">Пост</a><a href="#exam">Экзамен</a><a href="#instr">Инструктору</a>
+      <a href="#home">Поиск</a><a href="#zakon">Законодательство</a><a href="#otdely">Отделы</a><a href="#codes">Тен-коды</a><a href="#memo">Памятка</a><a href="#post">Пост</a><a href="#instr">Инструктору</a>
     </nav>
   </div>
   <div class="stripe"></div>
@@ -259,6 +259,19 @@ details.ta{margin-top:6px}details.ta summary{cursor:pointer;color:var(--blue);fo
 
 <main id="v-post" class="view" hidden><div class="wrap pt" id="post"></div></main>
 <main id="v-instr" class="view" hidden><div class="wrap ins" id="instr"></div></main>
+<style>
+dialog#edlg{border:0;border-radius:18px;padding:0;max-width:min(94vw,460px);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog#edlg::backdrop{background:rgba(5,12,28,.7)}
+#edlg form{padding:22px}#edlg h3{font-size:22px;font-weight:800;margin:0 0 4px}
+#edlg .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:transparent;color:var(--mute);font-size:24px;cursor:pointer;border-radius:10px}
+</style>
+<dialog id="edlg" aria-labelledby="edlgT"><form method="dialog" id="eform" style="position:relative">
+<button class="x" type="button" data-close="1" aria-label="Закрыть">×</button>
+<h3 id="edlgT"></h3><p class="meta">Код одноразовый: сгорает сразу после входа. Не обновляй страницу во время экзамена.</p>
+<label for="ename" class="meta">Имя Фамилия | Статик</label><input id="ename" class="inp" placeholder="Иван Иванов | 12345" autocomplete="off" required>
+<label for="ecode" class="meta" style="display:block;margin-top:10px">Код от инструктора</label><input id="ecode" class="inp" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" required style="font-size:22px;letter-spacing:.12em;text-transform:uppercase">
+<div class="erow"><button class="btn" type="submit" id="ego">Начать экзамен</button></div><div class="msg err" id="eerr" role="alert"></div>
+</form></dialog>
 <main id="v-exam" class="view" hidden><div class="wrap"><div class="exam" id="exam"></div></div></main>
 
 <style>
@@ -345,19 +358,19 @@ async function api(p,b){
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error(j.error||'Ошибка сервера');return j;
 }
-const E={st:'menu',sid:'',title:'',qs:[],i:0,ans:[],deadline:0,name:'',res:null,err:'',busy:false};
+const E={want:'',st:'menu',sid:'',title:'',qs:[],i:0,ans:[],deadline:0,name:'',res:null,err:'',busy:false};
 let tick=null;
 function ansDone(q,a){return q.t==='text'?!!(a&&a.trim()):q.t==='many'?Array.isArray(a)&&a.length>0:q.t==='order'?true:Number.isInteger(a)}
 function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(E.st!=='run')return;const left=E.deadline-Date.now();if(left<=0){submitExam(true);return}const t=$('#tmr');if(t){const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0');t.classList.toggle('low',left<120000)}},500)}
 async function startExam(){
-  const code=$('#ecode').value.trim(),name=$('#ename').value.trim();
-  if(!/^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(code)){E.err='Введи код в формате ABCD-1234';renderExam();return}
-  if(name.length<3){E.err='Укажи «Имя Фамилия | Статик»';renderExam();return}
-  E.busy=true;E.err='';renderExam();
-  try{const j=await api('/api/start',{code,name});Object.assign(E,{st:'run',sid:j.sid,title:j.title,qs:j.qs,i:0,deadline:Date.now()+j.time*60000,name,res:null,busy:false});
-    E.ans=j.qs.map(q=>q.t==='order'?q.o.map((_,k)=>k):q.t==='many'?[]:q.t==='text'?'':null);startTimer()}
-  catch(e){E.err=e.message;E.busy=false}
-  renderExam();
+  const code=$('#ecode').value.trim(),name=$('#ename').value.trim(),err=$('#eerr'),go=$('#ego');
+  if(name.length<3){err.textContent='Укажи «Имя Фамилия | Статик»';return}
+  if(!/^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(code)){err.textContent='Введи код в формате ABCD-1234';return}
+  err.textContent='';go.disabled=true;go.textContent='Проверяю код…';
+  try{const j=await api('/api/start',{code,name,test:E.want});Object.assign(E,{st:'run',sid:j.sid,title:j.title,qs:j.qs,i:0,deadline:Date.now()+j.time*60000,name,res:null,busy:false,err:''});
+    E.ans=j.qs.map(q=>q.t==='order'?q.o.map((_,k)=>k):q.t==='many'?[]:q.t==='text'?'':null);$('#edlg').close();location.hash='exam';startTimer();renderExam()}
+  catch(e){err.textContent=e.message}
+  go.disabled=false;go.textContent='Начать экзамен';
 }
 async function submitExam(auto){
   if(E.st!=='run'||E.busy)return;
@@ -371,11 +384,7 @@ function confirmLeft(n){if(leftWarned){leftWarned=false;return true}leftWarned=t
 function renderExam(){
   const box=$('#exam');
   if(E.st==='menu'){
-    box.innerHTML=`<h2>Экзамен</h2><p class="meta">Все экзамены отделов проходят здесь. Код на одну попытку выдаёт инструктор: он сгорает сразу после входа, а неиспользованный — через 5 минут. Вопросы и варианты каждый раз перемешиваются.</p>
-    <label for="ename" class="meta">Имя Фамилия | Статик</label><input id="ename" placeholder="Иван Иванов | 12345" autocomplete="off" value="${esc(E.name)}">
-    <label for="ecode" class="meta">Код от инструктора</label><input id="ecode" class="inp" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" style="font-size:22px;letter-spacing:.12em;text-transform:uppercase">
-    <div class="erow"><button class="btn" type="button" data-start="1"${E.busy?' disabled':''}>${E.busy?'Проверяю код…':'Начать экзамен'}</button></div>
-    <div class="msg err" role="alert">${esc(E.err)}</div>`;
+    box.innerHTML=`<h2>Экзамен</h2><p class="meta">Выбери экзамен на странице своего отдела.</p><a class="go" href="#otdely">К отделам →</a>`;
     return;
   }
   if(E.st==='run'){
@@ -402,17 +411,18 @@ function renderExam(){
 }
 $('#exam').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.start){E.name=$('#ename').value.trim();startExam();return}
   const q=E.qs[E.i];
   if(b.dataset.o!==undefined){E.ans[E.i]=+b.dataset.o;renderExam()}
   else if(b.dataset.m!==undefined){const j=+b.dataset.m,a=E.ans[E.i];E.ans[E.i]=a.includes(j)?a.filter(x=>x!==j):[...a,j];renderExam()}
   else if(b.dataset.up!==undefined||b.dataset.dn!==undefined){const a=E.ans[E.i],p=+(b.dataset.up??b.dataset.dn),t=b.dataset.up!==undefined?p-1:p+1;[a[p],a[t]]=[a[t],a[p]];renderExam()}
   else if(b.dataset.nav){E.err='';leftWarned=false;E.i=Math.max(0,Math.min(E.qs.length-1,E.i+ +b.dataset.nav));renderExam()}
   else if(b.dataset.fin)submitExam(false);
-  else if(b.dataset.again){Object.assign(E,{st:'menu',err:'',res:null,qs:[],sid:''});renderExam()}
+  else if(b.dataset.again){Object.assign(E,{st:'menu',err:'',res:null,qs:[],sid:''});location.hash='otdely'}
   else if(b.dataset.copy){const r=E.res;const t=`${r.title}: ${E.name} — ${r.score}/${r.max} (${r.pct}%), ${r.pass===true?'СДАЛ':r.pass===null?'НА ПРОВЕРКЕ':'НЕ СДАЛ'}`;navigator.clipboard?.writeText(t).then(()=>$('#cpd').textContent='Скопировано').catch(()=>$('#cpd').textContent=t)}
 });
-$('#exam').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='ecode'||e.target.id==='ename')){e.preventDefault();E.name=$('#ename').value.trim();startExam()}});
+$('#eform').addEventListener('submit',e=>{e.preventDefault();startExam()});
+$('#edlg').addEventListener('click',e=>{if(e.target.dataset.close||e.target.id==='edlg')$('#edlg').close()});
+$('#dep').addEventListener('click',e=>{const b=e.target.closest('[data-exam]');if(!b)return;if(E.st==='run'){location.hash='exam';return}E.want=b.dataset.exam;$('#edlgT').textContent=b.dataset.title;$('#eerr').textContent='';$('#ecode').value='';$('#edlg').showModal();($('#ename').value?$('#ecode'):$('#ename')).focus()});
 window.addEventListener('beforeunload',e=>{if(E.st==='run'){e.preventDefault();e.returnValue=''}});
 
 /* кабинет инструктора */
@@ -505,7 +515,7 @@ const DEPS=[
  about:'Предупреждает, выявляет и пресекает правонарушения среди сотрудников, следит за законностью и чистотой работы полиции. Высшее право надзора за соблюдением законов, НПА и Устава внутри УВД.',
  duties:['Пресечение нарушений дисциплины, административных и уголовных правонарушений сотрудников','Контроль за безопасным обращением с оружием, спецсредствами и техникой','Надзор за всеми подразделениями УВД по ЦАО','Приём жалоб на сотрудников и расследование инцидентов','Право требовать документы, лицензии, служебные материалы и объяснения','Вызов сотрудников для дачи объяснений','Профилактика правонарушений и поддержание дисциплины'],
  pos:[['Начальник ОСБ','Руководит подразделением, назначает проверки'],['Заместитель начальника ОСБ','Заменяет начальника'],['Начальник оперуполномоченной группы','Следит за личным составом оперуполномоченных'],['Заместитель начальника опергруппы','Заменяет начальника опергруппы'],['Старший оперуполномоченный','Контроль за оперуполномоченными и стажёрами, ОРМ'],['Оперуполномоченный','Оперативные дела, заявления граждан на сотрудников, ОРМ'],['Стажёр ОСБ','Проходит стажировку в отделе']],
- facts:['Начальник ОСБ и заместители выдают взыскания сотрудникам до капитана включительно (ст. 8.2)','Майору и выше взыскание выдаёт только Начальник УВД (ст. 5.13)','Плановых проверок одного подразделения — не больше двух в месяц (ст. 7.3)','Старший состав «Грома» не может созывать ОСБ на поставки (ст. 10.1 п. 8)'],ex:[{t:'Тестирование в ОСБ',d:'20 вопросов, 25 минут; 7 развёрнутых ответов проверяет инструктор.'}]},
+ facts:['Начальник ОСБ и заместители выдают взыскания сотрудникам до капитана включительно (ст. 8.2)','Майору и выше взыскание выдаёт только Начальник УВД (ст. 5.13)','Плановых проверок одного подразделения — не больше двух в месяц (ст. 7.3)','Старший состав «Грома» не может созывать ОСБ на поставки (ст. 10.1 п. 8)'],ex:[{k:'osb',t:'Тестирование в ОСБ',d:'20 вопросов, 25 минут; 7 развёрнутых ответов проверяет инструктор.'}]},
 {id:'ugro',abbr:'УГРО',name:'Управление уголовного розыска',art:'ВУ гл. VI ч. II, ст. 9',
  about:'Оперативное подразделение: предупреждение, выявление и раскрытие тяжких и особо тяжких преступлений, ОРМ, розыск лиц, скрывающихся от следствия и суда, на территории АФО.',
  duties:['Раскрытие общеуголовных преступлений, установление причастных лиц','ОРМ, наружное наблюдение, опросы, сбор доказательной базы','Розыск скрывшихся, уклоняющихся от наказания и пропавших без вести','Разработка и пресечение ОПГ, банд и криминальных структур','Приём заявлений о преступлениях, доследственные проверки','Взаимодействие с ОСН «Гром» при силовых задержаниях','Присутствие на поставках по приказу руководства'],
@@ -515,21 +525,21 @@ const DEPS=[
  about:'Элитное спецподразделение для высокорисковых операций: пресечение особо опасных преступлений, освобождение заложников, нейтрализация вооружённых преступников, антитеррор на территории АФО.',
  duties:['Разведка и сбор информации об обстановке','Специальные операции, захват объектов, ключевые цели','Охрана высокопоставленных лиц, объектов и территорий','Специальные тренировки личного состава','Антитеррористические операции и борьба с организованной преступностью','Организация и защита поставок вооружения и снаряжения','Координация с госорганами по безопасности поставок'],
  pos:[['Командир ОСН «Гром»','Порядок в подразделении, задачи руководства'],['Заместитель командира','Заменяет командира'],['Инструктор','Лекции по СВУ, проверка отчётов на повышение'],['Оперативник','Группа быстрого реагирования'],['Стажёр','Обучение основам гражданской обороны, стажировка 5 рабочих дней']],
- facts:['Старший состав может созывать на поставки всех, кроме ОСБ и ОРЛС (ст. 10.1 п. 8)','Стажировка — 5 рабочих дней (ст. 10.2.6)'],ex:[{t:'Стажировка ОСН «Гром»',d:'24 вопроса, 15 минут.'}]},
+ facts:['Старший состав может созывать на поставки всех, кроме ОСБ и ОРЛС (ст. 10.1 п. 8)','Стажировка — 5 рабочих дней (ст. 10.2.6)'],ex:[{k:'grom',t:'Стажировка ОСН «Гром»',d:'24 вопроса, 15 минут.'}]},
 {id:'pps',abbr:'ППС',name:'Патрульно-постовая служба',art:'ВУ гл. VI ч. IV, ст. 11',
  about:'Основное подразделение полиции: круглосуточное патрулирование, охрана общественного порядка и оперативное реагирование на правонарушения на территории АФО.',
  duties:['Безопасность граждан и охрана общественного порядка','Реагирование на вызовы граждан и других структур','Пресечение преступлений и правонарушений','Первая помощь пострадавшим','Присутствие на поставках по приказу руководства УВД, ОСБ, «Грома», ППС'],
  pos:[['Учебный центр ППС','Методички, практические занятия, повышение квалификации, проверка отчётов'],['1 взвод ППС','Патрулирование и несение службы'],['2 взвод ППС','Патрулирование и несение службы']],
- facts:['Начальник УЦ ППС может выдавать взыскания сотрудникам ППС с одобрения старшего состава ОСБ (ст. 11.3 «д»)','Доклад на посту — каждые 10 минут (памятка «Формы докладов в рацию»)'],ex:[{t:'Экзамен на мл. лейтенанта',d:'30 вопросов, 30 минут, проход от 80%.'}]},
+ facts:['Начальник УЦ ППС может выдавать взыскания сотрудникам ППС с одобрения старшего состава ОСБ (ст. 11.3 «д»)','Доклад на посту — каждые 10 минут (памятка «Формы докладов в рацию»)'],ex:[{k:'mllt',t:'Экзамен на мл. лейтенанта',d:'30 вопросов, 30 минут, проход от 80%.'}]},
 {id:'orls',abbr:'ОРЛС',name:'Отдел по работе с личным составом',art:'ВУ гл. VI ч. V, ст. 12',
  about:'Учебная деятельность и профессионально-психологический отбор: собеседования, обучение и экзамены для сотрудников.',
  duties:['Специализированная работа и подготовка мероприятий','Собеседования и учёт поступивших на службу','Учебные материалы и практические занятия','Обучение сотрудников с рядового до капитана и проведение экзаменов','Обучение доп. подразделений, мобилизационных и резервных групп','Психологический отбор среди сотрудников'],
- pos:[],facts:['Сотрудники могут обращаться в ОРЛС по любым вопросам службы (ст. 3.2)','Старший состав «Грома» не может созывать ОРЛС на поставки (ст. 10.1 п. 8)'],ex:[{t:'Стажировка в ОРЛС',d:'16 вопросов, 15 минут.'}]},
+ pos:[],facts:['Сотрудники могут обращаться в ОРЛС по любым вопросам службы (ст. 3.2)','Старший состав «Грома» не может созывать ОРЛС на поставки (ст. 10.1 п. 8)'],ex:[{k:'orls',t:'Стажировка в ОРЛС',d:'16 вопросов, 15 минут.'}]},
 {id:'akademiya',abbr:'АКАД',name:'Академия УВД по ЦАО',art:'ВУ ст. 2, 2.4, 3.4, 6.31, 6.33',
  about:'Первая ступень службы: сюда попадают после собеседования, по заявке, переводом из другой организации или по приказу Начальника УВД. Курсант обязан пройти обучение за 7 дней.',
  duties:['Пройти курс обучения в течение 7 дней (ст. 3.4)','Не покидать территорию УВД без сопровождения старшего по званию от сержанта (ст. 6.31)','После выпуска вступить в отдел в течение 24 часов, иначе отстранение от службы (ст. 6.33)'],
  pos:[],facts:['Не прошёл академию за 7 дней — ЧС на 14 дней (ст. 2.4 п. 1)','Переводящимся из других организаций нужна переаттестация'],
- ex:[{t:'Переаттестация',d:'Для пришедших переводом из других организаций. 50 вопросов, 30 минут, проход от 80%.'},{t:'Итоговый экзамен',d:'Выпускной экзамен Академии. 25 вопросов, 20 минут.'},{t:'Работа сотрудника УВД',d:'Основы службы. 11 вопросов, 10 минут.'}]}
+ ex:[{k:'pere',t:'Переаттестация',d:'Для пришедших переводом из других организаций. 50 вопросов, 30 минут, проход от 80%.'},{k:'itog',t:'Итоговый экзамен',d:'Выпускной экзамен Академии. 25 вопросов, 20 минут.'},{k:'rabota',t:'Работа сотрудника УВД',d:'Основы службы. 11 вопросов, 10 минут.'}]}
 ];
 function renderDeps(){$('#dgrid').innerHTML=DEPS.map(d=>`<a class="dcard" href="#${d.id}"><b>${esc(d.abbr)}</b><strong>${esc(d.name)}</strong><span>${esc(d.about.slice(0,110))}…</span><small>${d.ex.length?'Экзаменов: '+d.ex.length:'Экзамены скоро'} →</small></a>`).join('')}
 function renderDep(id){
@@ -540,7 +550,7 @@ function renderDep(id){
     <div class="box"><h3>Полномочия и обязанности</h3><ul>${d.duties.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${d.pos.length?`<div class="box"><h3>Должности</h3><div class="pos">${d.pos.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div></div>`:''}
   </div><div>
-    <div class="box"><h3>Экзамены отдела</h3>${d.ex.length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p></div>`).join('')+'<p class="meta">Экзамен сдаётся на сайте по одноразовому коду от инструктора отдела.</p><a class="go" href="#exam">Перейти к экзамену →</a>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
+    <div class="box"><h3>Экзамены отдела</h3>${d.ex.length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p><button class="btn" type="button" data-exam="${x.k}" data-title="${esc(x.t)}">Сдать экзамен</button></div>`).join('')+'<p class="meta">Нужен одноразовый код от инструктора отдела.</p>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
     <div class="box"><h3>Важно знать</h3><ul>${d.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
   </div></div>`;
 }
