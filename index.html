@@ -295,7 +295,7 @@ dialog#edlg::backdrop{background:rgba(5,12,28,.7)}
 </style>
 <dialog id="edlg" aria-labelledby="edlgT"><form method="dialog" id="eform" style="position:relative">
 <button class="x" type="button" data-close="1" aria-label="Закрыть">×</button>
-<h3 id="edlgT"></h3><p class="meta">Код одноразовый: сгорает сразу после входа. Не обновляй страницу во время экзамена.</p>
+<h3 id="edlgT"></h3><p class="meta">Код одноразовый: сгорает сразу после входа. Не обновляй страницу во время экзамена. Если не сдашь — пересдача этого экзамена через 1 час.</p>
 <label for="ename" class="meta">Имя Фамилия</label><input id="ename" class="inp" placeholder="Иван Иванов" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="40" required>
 <label for="estat" class="meta" style="display:block;margin-top:10px">Статик</label><input id="estat" class="inp" placeholder="123-456" inputmode="numeric" autocomplete="off" maxlength="7" required style="letter-spacing:.08em">
 <label for="ecode" class="meta" style="display:block;margin-top:10px">Код от инструктора</label><input id="ecode" class="inp" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" required style="font-size:22px;letter-spacing:.12em;text-transform:uppercase">
@@ -473,7 +473,7 @@ function renderExam(){
   if(!r){box.innerHTML=`<h2>Ответы не отправлены</h2><div class="msg err">${esc(E.err)}</div><p class="meta">Сообщи инструктору: попытку нужно будет повторить с новым кодом.</p><div class="erow"><button class="btn" type="button" data-again="1">На главную экзамена</button></div>`;return}
   const st=r.pass===true?['pass','СДАЛ']:r.pass===null?['','НА ПРОВЕРКЕ']:['fail','НЕ СДАЛ'];
   box.innerHTML=`<h2>${esc(r.title)}</h2><p class="meta">${esc(E.name)} · ${new Date().toLocaleString('ru-RU')}</p>
-  <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:16px 0"><div class="score ${st[0]}">${r.pct}%</div><div><b style="font-size:22px">${st[1]}</b><div class="meta">Верно ${r.score} из ${r.max} · порог ${r.need}%${r.texts?` · ${r.texts} развёрнутых ответов проверит инструктор`:''}${r.late?' · сдано после окончания времени':''}</div></div></div>
+  <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:16px 0"><div class="score ${st[0]}">${r.pct}%</div><div><b style="font-size:22px">${st[1]}</b>${r.pass===false?'<div class="meta" style="color:#c0392b">Пересдача этого экзамена — через 1 час.</div>':''}<div class="meta">Верно ${r.score} из ${r.max} · порог ${r.need}%${r.texts?` · ${r.texts} развёрнутых ответов проверит инструктор`:''}${r.late?' · сдано после окончания времени':''}</div></div></div>
   <p class="meta">Результат уже сохранён у инструктора. Правильные ответы не показываются, чтобы экзамен оставался честным.</p>
   <div class="erow"><button class="btn" type="button" data-copy="1">Скопировать результат</button><button class="btn ghost" type="button" data-again="1">Готово</button><span id="cpd" class="meta"></span></div>`;
 }
