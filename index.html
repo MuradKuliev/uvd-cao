@@ -371,7 +371,7 @@ function confirmLeft(n){if(leftWarned){leftWarned=false;return true}leftWarned=t
 function renderExam(){
   const box=$('#exam');
   if(E.st==='menu'){
-    box.innerHTML=`<h2>Экзамен</h2><p class="meta">Все экзамены отделов проходят здесь. Код на одну попытку выдаёт инструктор: он действует 1 час и сгорает после входа. Вопросы и варианты каждый раз перемешиваются.</p>
+    box.innerHTML=`<h2>Экзамен</h2><p class="meta">Все экзамены отделов проходят здесь. Код на одну попытку выдаёт инструктор: он сгорает сразу после входа, а неиспользованный — через 5 минут. Вопросы и варианты каждый раз перемешиваются.</p>
     <label for="ename" class="meta">Имя Фамилия | Статик</label><input id="ename" placeholder="Иван Иванов | 12345" autocomplete="off" value="${esc(E.name)}">
     <label for="ecode" class="meta">Код от инструктора</label><input id="ecode" class="inp" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" style="font-size:22px;letter-spacing:.12em;text-transform:uppercase">
     <div class="erow"><button class="btn" type="button" data-start="1"${E.busy?' disabled':''}>${E.busy?'Проверяю код…':'Начать экзамен'}</button></div>
