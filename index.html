@@ -441,7 +441,6 @@ async function startExam(){
 }
 async function submitExam(auto){
   if(E.st!=='run'||E.busy)return;
-  if(!auto){const left=E.qs.filter((q,i)=>!ansDone(q,E.ans[i])).length;if(left&&!confirmLeft(left))return}
   E.busy=true;clearInterval(tick);renderExam();
   try{E.res=await api('/api/submit',{sid:E.sid,answers:E.ans,leaves:E.leaves});E.st='done'}catch(e){E.err=e.message;E.st='done';E.res=null}
   E.busy=false;renderExam();
