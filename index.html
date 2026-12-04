@@ -231,9 +231,11 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 </style>
 <style>
 .zk{padding-block:28px 56px}.zk h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
-.zgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
-.zcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:14px;padding:18px;background:var(--bg)}
-.zcard:hover{background:var(--card);border-color:var(--blue)}.zcard b{font-size:22px;font-weight:800;color:var(--blue)}.zcard span{color:var(--mute);font-size:15px}.zcard.r{border-left-color:var(--red)}.zcard.r b{color:var(--red)}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;margin-top:24px}
+.zcard{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-left:8px solid var(--blue);border-radius:18px;padding:clamp(24px,3vw,36px);background:var(--bg);min-height:clamp(170px,18vw,230px);transition:background .15s,border-color .15s,transform .15s}
+.zcard:hover{transform:translateY(-2px)}
+.zcard i{margin-top:auto;font-style:normal;font-weight:700;font-size:16px;color:var(--blue)}.zcard.r i{color:var(--red)}
+.zcard:hover{background:var(--card);border-color:var(--blue)}.zcard b{font-size:clamp(26px,2.6vw,34px);font-weight:800;color:var(--blue);line-height:1.15}.zcard span{color:var(--mute);font-size:17px;line-height:1.5}.zcard.r{border-left-color:var(--red)}.zcard.r b{color:var(--red)}
 .pt{padding-block:28px 56px}.pt>*{max-width:860px}.pt h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}
 .frm label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
@@ -258,10 +260,10 @@ details.ta{margin-top:6px}details.ta summary{cursor:pointer;color:var(--blue);fo
 <main id="v-zakon" class="view" hidden><div class="wrap zk">
   <h2>Законодательство</h2><p class="meta">Полные тексты документов, по которым работает УВД по ЦАО. Важное выделено <b>жирным</b>, примечания и исключения — <em>курсивом</em>.</p>
   <div class="zgrid">
-    <a class="zcard" href="#ustav"><b>Внутренний устав</b><span>ВУ УВД по ЦАО ГУ МВД АФО: служба, дисциплина, отделы, запреты</span></a>
-    <a class="zcard r" href="#uk"><b>Уголовный кодекс</b><span>Преступления и наказания, СПРП (звёзды)</span></a>
-    <a class="zcard" href="#koap"><b>КоАП</b><span>Административные правонарушения и штрафы</span></a>
-    <a class="zcard" href="#pk"><b>Процессуальный кодекс</b><span>Задержание, права задержанного, арест, обыск, применение силы</span></a>
+    <a class="zcard" href="#ustav"><b>Внутренний устав</b><span>ВУ УВД по ЦАО ГУ МВД АФО: служба, дисциплина, отделы, запреты</span><i data-cnt="ustav">Открыть →</i></a>
+    <a class="zcard r" href="#uk"><b>Уголовный кодекс</b><span>Преступления и наказания, СПРП (звёзды)</span><i data-cnt="uk">Открыть →</i></a>
+    <a class="zcard" href="#koap"><b>КоАП</b><span>Административные правонарушения и штрафы</span><i data-cnt="koap">Открыть →</i></a>
+    <a class="zcard" href="#pk"><b>Процессуальный кодекс</b><span>Задержание, права задержанного, арест, обыск, применение силы</span><i data-cnt="pk">Открыть →</i></a>
   </div>
 </div></main>
 
@@ -584,6 +586,7 @@ function route(){
   for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(views[h]==='dep'?'otdely':views[h]==='doc'?'zakon':h));
   if(views[h]==='doc')renderDoc(h);
   if(h==='otdely')renderDeps();
+  if(h==='zakon'&&D)document.querySelectorAll('.zcard i[data-cnt]').forEach(i=>{i.textContent=D[i.dataset.cnt].length+' статей · открыть →'});
   if(views[h]==='dep')renderDep(h);
   if(h==='home')search();
   if(h==='codes'&&D)renderCodes();
