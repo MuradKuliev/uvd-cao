@@ -474,7 +474,7 @@ function renderExam(){
   box.innerHTML=`<h2>${esc(r.title)}</h2><p class="meta">${esc(E.name)} · ${new Date().toLocaleString('ru-RU')}</p>
   <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:16px 0"><div class="score ${st[0]}">${r.pct}%</div><div><b style="font-size:22px">${st[1]}</b>${r.pass===false?'<div class="meta" style="color:#c0392b">Пересдача этого экзамена — через 1 час.</div>':''}<div class="meta">Верно ${r.score} из ${r.max} · порог ${r.need}%${r.texts?` · ${r.texts} развёрнутых ответов проверит инструктор`:''}${r.late?' · сдано после окончания времени':''}</div></div></div>
   <p class="meta">Результат уже сохранён у инструктора. Правильные ответы не показываются, чтобы экзамен оставался честным.</p>
-  <div class="erow"><button class="btn" type="button" data-copy="1">Скопировать результат</button><button class="btn ghost" type="button" data-again="1">Готово</button><span id="cpd" class="meta"></span></div>`;
+  <div class="erow"><button class="btn" type="button" data-again="1">Готово</button></div>`;
 }
 $('#exam').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
