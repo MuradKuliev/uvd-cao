@@ -267,6 +267,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .alarm{position:fixed;inset:0;z-index:50;background:rgba(170,0,10,.92);color:#fff;display:grid;place-items:center;text-align:center;padding:24px}.alarm b{font-size:clamp(40px,9vw,90px);font-weight:800;display:block}.alarm p{font-size:20px;max-width:30ch;margin:8px auto 20px}
 .ins{padding-block:28px 56px}.ins>*{max-width:980px}.ins h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .bigcode{font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:.08em;color:var(--blue);font-variant-numeric:tabular-nums;user-select:all}
+#cdep{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;min-height:44px;font:inherit;margin-left:6px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin:14px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}.kpi i{font-style:normal;font-size:13px;color:var(--mute)}
 .kpi.g b{color:#1f9d55}.kpi.r b{color:var(--red)}
@@ -531,15 +532,19 @@ $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button'
 
 
 /* командирам: статистика подразделения */
-const C={pass:'',name:'',who:'',err:'',busy:false,res:null,wk:0,dep:'all'};
+const C={pass:'',name:'',who:'',err:'',busy:false,res:null,wk:0,dep:'all',per:'week',cds:null,hist:null,hstat:'',herr:''};
 const DEPN={akademiya:'Академия',orls:'ОРЛС',osb:'ОСБ',grom:'ОСН «Гром»',pps:'ППС',ugro:'УГРО',admin:'Администратор'};
+function perRange(off){if(C.per==='week')return weekRange(off);const d=new Date();d.setHours(0,0,0,0);d.setDate(1);d.setMonth(d.getMonth()+off);const e=new Date(d);e.setMonth(e.getMonth()+1);return[d.getTime(),e.getTime()-1]}
+function perLabel(a,b){return C.per==='week'?`Неделя ${dm(a)} – ${dm(b)}`:new Date(a).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}
 function weekRange(off){const d=new Date();d.setHours(0,0,0,0);const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd+off*7);const a=d.getTime();const e=new Date(d);e.setDate(e.getDate()+7);return[a,e.getTime()-1]}
 const dm=t=>new Date(t).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
 function cstats(rows){const p=rows.filter(r=>r.pass===true).length,f=rows.filter(r=>r.pass===false).length,w=rows.filter(r=>r.pass===null).length;
   return{n:rows.length,p,f,w,rate:p+f?Math.round(p/(p+f)*100):0,avg:rows.length?Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length*10)/10:0,uniq:new Set(rows.map(r=>(r.name.split('|')[1]||r.name).trim())).size}}
 function delta(a,b,suf=''){if(b===undefined)return'';const d=Math.round((a-b)*10)/10;return`<i>${d>0?'▲ +':d<0?'▼ ':'= '}${d}${suf} к прошлой</i>`}
 function groupBy(rows,key){const m=new Map();for(const r of rows){const k=key(r)||'—';if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return[...m.entries()].map(([k,v])=>[k,cstats(v)]).sort((a,b)=>b[1].n-a[1].n)}
-function cmdReport(rows,st,a,b){const L=[`Отчёт по экзаменам${C.dep!=='all'?' — '+DEPN[C.dep]:C.who.startsWith('cmd_')?' — '+DEPN[C.who.slice(4)]:''}`,`Период: ${dm(a)}–${dm(b)}`,
+function topWrong(rows){const m=new Map(),tot=new Map();for(const r of rows){tot.set(r.title,(tot.get(r.title)||0)+1);for(const q of r.wrong||[]){const k=r.title+'\u0000'+q;m.set(k,(m.get(k)||0)+1)}}
+  return[...m.entries()].map(([k,n])=>{const[t,q]=k.split('\u0000');return{t,q,n,of:tot.get(t)}}).sort((a,b)=>b.n/b.of-a.n/a.of||b.n-a.n).slice(0,10)}
+function cmdReport(rows,st,a,b){const L=[`Отчёт по экзаменам${C.dep!=='all'?' — '+DEPN[C.dep]:C.who.startsWith('cmd_')?' — '+DEPN[C.who.slice(4)]:''}`,`Период: ${C.per==='week'?dm(a)+'–'+dm(b):perLabel(a,b)}`,
   `Всего попыток: ${st.n} (курсантов: ${st.uniq})`,`Сдали: ${st.p} · Не сдали: ${st.f}${st.w?` · На проверке: ${st.w}`:''}`,`Процент сдачи: ${st.rate}% · Средний балл: ${st.avg}%`,'','По экзаменам:'];
   for(const [k,s] of groupBy(rows,r=>r.title))L.push(`• ${k}: ${s.n} попыт., сдали ${s.p}, не сдали ${s.f}${s.w?`, на проверке ${s.w}`:''}`);
   L.push('','Инструкторы:');for(const [k,s] of groupBy(rows,r=>r.by))L.push(`• ${k}: принял ${s.n}`);
@@ -550,7 +555,7 @@ function renderCmd(){
   if(!C.who){box.innerHTML=`<h2>Командирам</h2><p class="meta">Раздел для командиров подразделений и их заместителей: статистика экзаменов за неделю для еженедельного отчёта. Вход по паролю командования подразделения. Пароль не сохраняется.</p>
     <form id="clogin" style="max-width:420px"><label class="meta" for="cpass">Пароль командования</label><input id="cpass" type="password" class="inp" autocomplete="current-password" required>
     <div class="erow"><button class="btn" type="submit"${C.busy?' disabled':''}>${C.busy?'Вход…':'Войти'}</button></div><div class="msg err" role="alert">${esc(C.err)}</div></form>`;return}
-  const [a,b]=weekRange(C.wk),[pa,pb]=weekRange(C.wk-1);
+  const [a,b]=perRange(C.wk),[pa,pb]=perRange(C.wk-1),pw=C.per==='week'?'неделю':'месяц';
   let all=C.res||[];if(C.dep!=='all')all=all.filter(r=>r.dept===C.dep||(C.dep==='orls'&&r.dept==='akademiya'));
   const rows=all.filter(r=>r.at>=a&&r.at<=b),prev=all.filter(r=>r.at>=pa&&r.at<=pb);
   const st=cstats(rows),ps=cstats(prev);
@@ -558,7 +563,7 @@ function renderCmd(){
   const tblG=(title,head,g)=>g.length?`<div class="box"><h3>${title}</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>${head}</th><th>Попыток</th><th>Сдали</th><th>Не сдали</th><th>На проверке</th><th>% сдачи</th><th>Ср. балл</th></tr></thead><tbody>${g.map(([k,s])=>`<tr><td>${esc(k)}</td><td>${s.n}</td><td><span class="ok">${s.p}</span></td><td><span class="bad">${s.f}</span></td><td>${s.w}</td><td><div class="bar"><i style="width:${s.rate}%"></i></div>${s.rate}%</td><td>${s.avg}%</td></tr>`).join('')}</tbody></table></div></div>`:'';
   const bad=rows.filter(r=>r.leaves||r.late);
   box.innerHTML=`<h2>Командирам</h2><p class="meta">${esc(C.name)} · <button class="more" type="button" data-cout="1" style="margin:0;padding:4px 10px">Выйти</button></p>
-  <div class="wk"><button class="btn ghost" type="button" data-wk="-1" aria-label="Прошлая неделя">‹</button><b>Неделя ${dm(a)} – ${dm(b)}</b><button class="btn ghost" type="button" data-wk="1" aria-label="Следующая неделя"${C.wk>=0?' disabled':''}>›</button>${C.wk?'<button class="more" type="button" data-wk="0" style="margin:0">Текущая</button>':''}${depSel}<button class="btn ghost" type="button" data-cload="1" style="margin-left:auto">Обновить</button></div>
+  <div class="wk"><span class="seg"><button type="button" data-per="week"${C.per==='week'?' aria-pressed="true"':''}>Неделя</button><button type="button" data-per="month"${C.per==='month'?' aria-pressed="true"':''}>Месяц</button></span><button class="btn ghost" type="button" data-wk="-1" aria-label="Назад">‹</button><b>${perLabel(a,b)}</b><button class="btn ghost" type="button" data-wk="1" aria-label="Вперёд"${C.wk>=0?' disabled':''}>›</button>${C.wk?'<button class="more" type="button" data-wk="0" style="margin:0">Текущая</button>':''}${depSel}<button class="btn ghost" type="button" data-cload="1" style="margin-left:auto">Обновить</button></div>
   <div class="msg err" role="alert">${esc(C.err)}</div>
   ${C.res===null?'<p class="meta">Загрузка…</p>':`
   <div class="kpis">
@@ -570,25 +575,39 @@ function renderCmd(){
    <div class="kpi"><span>Средний балл</span><b>${st.avg}%</b>${delta(st.avg,ps.avg,'%')}</div>
    <div class="kpi"><span>Курсантов</span><b>${st.uniq}</b></div>
   </div>
-  <div class="erow" style="margin:0 0 6px"><button class="btn" type="button" data-rep="1"${rows.length?'':' disabled'}>Скопировать отчёт за неделю</button><span id="crd" class="meta"></span></div>
-  ${rows.length?'':'<p class="meta">За эту неделю экзаменов не было.</p>'}
+  <div class="erow" style="margin:0 0 6px"><button class="btn" type="button" data-rep="1"${rows.length?'':' disabled'}>Скопировать отчёт за ${pw}</button><span id="crd" class="meta"></span></div>
+  ${rows.length?'':`<p class="meta">За этот период экзаменов не было.</p>`}
+  ${C.who==='admin'&&C.dep==='all'?tblG('Сравнение подразделений','Подразделение',groupBy(rows,r=>DEPN[r.dept]||r.dept)):''}
   ${tblG('По экзаменам','Экзамен',groupBy(rows,r=>r.title))}
   ${tblG('Инструкторы','Кто выдавал код',groupBy(rows,r=>r.by))}
+  ${(()=>{const tw=topWrong(rows);return tw.length?`<div class="box"><h3>Самые проблемные вопросы</h3><p class="meta">Где чаще всего ошибаются за этот период. Это темы, которые стоит разобрать на занятиях.</p><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Вопрос</th><th>Экзамен</th><th>Ошиблись</th></tr></thead><tbody>${tw.map(x=>`<tr><td>${esc(x.q)}</td><td class="meta">${esc(x.t)}</td><td><b>${x.n} из ${x.of}</b> · ${Math.round(x.n/x.of*100)}%</td></tr>`).join('')}</tbody></table></div></div>`:''})()}
   ${bad.length?`<div class="box"><h3>Нарушения на экзамене</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Курсант</th><th>Экзамен</th><th>Что</th><th>Итог</th></tr></thead><tbody>${bad.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${r.leaves?`Покидал вкладку: ${r.leaves} раз(а)`:''}${r.leaves&&r.late?'<br>':''}${r.late?'Не уложился во время':''}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span> ${r.pct}%</td></tr>`).join('')}</tbody></table></div></div>`:''}
-  ${rows.length?`<div class="box"><h3>Все попытки за неделю (${rows.length})</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  ${rows.length?`<div class="box"><h3>Все попытки за ${pw} (${rows.length})</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  <div class="box"><h3>Активные КД</h3><p class="meta">Курсанты, которые не сдали и ждут час до пересдачи. Если человек вылетел из-за интернета или игры, КД можно снять.</p>
+  ${C.cds===null?'<p class="meta">Загрузка…</p>':C.cds.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Статик</th><th>Экзамен</th><th>До</th><th></th></tr></thead><tbody>${C.cds.map(x=>`<tr><td><b>${esc(x.stat)}</b></td><td>${esc(x.title)}</td><td>${new Date(x.until).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</td><td><button class="btn ghost" type="button" data-uncd="${esc(x.key)}" style="min-height:36px;padding:4px 12px">Снять КД</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Сейчас ни у кого нет КД.</p>'}</div>
+  <div class="box"><h3>История курсанта</h3><p class="meta">Все попытки человека за 60 дней по статику.</p>
+  <form id="chist" class="erow" style="margin-top:6px"><input id="hstat" class="inp" placeholder="123-456" inputmode="numeric" maxlength="7" value="${esc(C.hstat)}" style="max-width:160px;margin:0"><button class="btn" type="submit">Найти</button></form><div class="msg err" role="alert">${esc(C.herr)}</div>
+  ${C.hist===null?'':C.hist.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${C.hist.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%${r.leaves?`<br><span class="bad">Покидал: ${r.leaves}</span>`:''}${r.late?'<br><span class="bad">Опоздал</span>':''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Попыток с этим статиком не найдено.</p>'}</div>
   <p class="meta">Результаты хранятся 60 дней.</p>`}`;
 }
-async function loadCmd(){C.res=null;C.err='';renderCmd();const[a]=weekRange(C.wk-1),[,b]=weekRange(C.wk);
+async function loadCds(){try{C.cds=(await api('/api/cd',{pass:C.pass})).list}catch(e){C.cds=[]}renderCmd()}
+async function loadCmd(){C.res=null;C.err='';renderCmd();loadCds();const[a]=perRange(C.wk-1),[,b]=perRange(C.wk);
   try{C.res=(await api('/api/stats',{pass:C.pass,from:a,to:b})).results}catch(e){C.err=e.message;C.res=[]}renderCmd()}
 $('#cmd').addEventListener('submit',async e=>{if(e.target.id!=='clogin')return;e.preventDefault();C.busy=true;C.err='';const p=$('#cpass').value;renderCmd();
   try{const j=await api('/api/stats',{pass:p,info:1});Object.assign(C,{pass:p,who:j.who,name:j.name,busy:false,wk:0,dep:'all'});loadCmd()}catch(err){C.err=err.message;C.busy=false;renderCmd()}});
 $('#cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.cout){Object.assign(C,{pass:'',who:'',name:'',res:null,err:''});renderCmd()}
+  if(b.dataset.cout){Object.assign(C,{pass:'',who:'',name:'',res:null,err:'',cds:null,hist:null,hstat:'',herr:''});renderCmd()}
   else if(b.dataset.wk!==undefined){C.wk=b.dataset.wk==='0'?0:Math.min(0,C.wk+Number(b.dataset.wk));loadCmd()}
   else if(b.dataset.cload)loadCmd();
-  else if(b.dataset.rep){const[a,bb]=weekRange(C.wk);let all=C.res||[];if(C.dep!=='all')all=all.filter(r=>r.dept===C.dep||(C.dep==='orls'&&r.dept==='akademiya'));const rows=all.filter(r=>r.at>=a&&r.at<=bb);
+  else if(b.dataset.per){if(C.per!==b.dataset.per){C.per=b.dataset.per;C.wk=0;loadCmd()}}
+  else if(b.dataset.uncd){b.disabled=true;api('/api/cd',{pass:C.pass,reset:b.dataset.uncd}).then(loadCds).catch(e=>{C.err=e.message;renderCmd()})}
+  else if(b.dataset.rep){const[a,bb]=perRange(C.wk);let all=C.res||[];if(C.dep!=='all')all=all.filter(r=>r.dept===C.dep||(C.dep==='orls'&&r.dept==='akademiya'));const rows=all.filter(r=>r.at>=a&&r.at<=bb);
     navigator.clipboard?.writeText(cmdReport(rows,cstats(rows),a,bb)).then(()=>$('#crd').textContent='Скопировано — вставь в отчёт').catch(()=>{})}
 });
+$('#cmd').addEventListener('submit',async e=>{if(e.target.id!=='chist')return;e.preventDefault();C.hstat=$('#hstat').value.trim();C.herr='';
+  if(!/^\d{3}-\d{3}$/.test(C.hstat)){C.herr='Статик в формате 123-456';renderCmd();return}
+  try{C.hist=(await api('/api/stats',{pass:C.pass,stat:C.hstat})).results}catch(err){C.herr=err.message;C.hist=null}renderCmd()});
+$('#cmd').addEventListener('input',e=>{if(e.target.id==='hstat'){const d=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d}});
 $('#cmd').addEventListener('change',e=>{if(e.target.id==='cdep'){C.dep=e.target.value;renderCmd()}});
 
 /* пост: напоминалка и доклады */
