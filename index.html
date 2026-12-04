@@ -454,7 +454,7 @@ $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button'
 });
 
 /* пост: напоминалка и доклады */
-const POSTS=['КПП УВД','Мэрия','Центральный банк','Больница','Автовокзал','Арбат (центр)','Парк','Казино (периметр)'];
+const POSTS=['ЦГБ 3','Баларды','Холл','Передние ворота','Задние ворота'];
 const P={post:POSTS[0],dur:30,crew:1,call:'',run:false,start:0,end:0,next:0,due:false,last:0};
 let pTick=null,wake=null,actx=null;
 const PTXT={
@@ -476,7 +476,7 @@ function renderPost(){
   if(!P.run){box.innerHTML=`<h2>Пост: напоминалка и доклады</h2><p class="meta">Выбери пост, срок и состав. Сайт соберёт доклады, а каждые 10 минут включит сирену, чтобы не пропустить доклад в рацию. Держи вкладку открытой и экран включённым: в фоне браузер звук не воспроизводит.</p>
     <div class="frm"><label>Пост<select id="ppost">${POSTS.map(p=>`<option${p===P.post?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
     <label>Позывной (необязательно)<input id="pcall" value="${esc(P.call)}" placeholder="Например: Арбат-12"></label></div>
-    <div class="meta">Срок на посту</div><div class="seg" id="pdur">${[30,60,90,120].map(m=>`<button type="button" data-dur="${m}" aria-pressed="${P.dur===m}">${m<60?m+' мин':m/60+' ч'}${m===90?'':''}</button>`).join('')}</div>
+    <div class="meta">Срок на посту</div><div class="seg" id="pdur">${[30,60,90,120].map(m=>`<button type="button" data-dur="${m}" aria-pressed="${P.dur===m}">${m} мин${m===90?'':''}</button>`).join('')}</div>
     <div class="meta" style="margin-top:12px">Состав</div><div class="seg" id="pcrew">${[1,2,3,4].map(n=>`<button type="button" data-crew="${n}" aria-pressed="${P.crew===n}">${n}</button>`).join('')}</div>
     <div class="rep"><code id="pprev">${esc(PTXT.on())}</code><button class="btn ghost" type="button" data-copyt="on">Копировать</button></div>
     <div class="erow"><button class="btn" type="button" data-pstart="1">Заступить на пост</button><button class="btn ghost" type="button" data-ptest="1">Проверить звук</button></div>`;return}
