@@ -455,12 +455,16 @@ $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button'
 
 /* пост: напоминалка и доклады */
 const POSTS=['ЦГБ 3','Баларды','Холл','Передние ворота','Задние ворота'];
-const P={post:POSTS[0],dur:30,crew:1,call:'',run:false,start:0,end:0,next:0,due:false,last:0};
+const RANKS=['Рядовой','Младший сержант','Сержант','Старший сержант','Старшина','Прапорщик','Старший прапорщик'];
+const P={post:POSTS[0],dur:30,crew:1,rank:'Рядовой',fam:'',code:'1',cnt:1,run:false,start:0,end:0,next:0,due:false,last:0};
+try{const sv=JSON.parse(localStorage.getItem('uvd_post')||'{}');if(RANKS.includes(sv.rank))P.rank=sv.rank;if(sv.fam)P.fam=sv.fam}catch(e){}
+function saveMe(){try{localStorage.setItem('uvd_post',JSON.stringify({rank:P.rank,fam:P.fam}))}catch(e){}}
 let pTick=null,wake=null,actx=null;
+const who=()=>`Докладывает ${P.rank} ${P.fam||'Фамилия'}`;
 const PTXT={
-  on:()=>`${P.call?P.call+', ':''}заступил на пост «${P.post}», состав ${P.crew} чел., на ${P.dur} мин.`,
-  rep:()=>`${P.call?P.call+', ':''}пост «${P.post}», состав ${P.crew} чел., обстановка спокойная.`,
-  off:()=>`${P.call?P.call+', ':''}снялся с поста «${P.post}», состав ${P.crew} чел.`,
+  on:()=>`${who()} | Заступил на пост ${P.post} | Состав: ${P.crew} | Код: ${P.code} | Доклад окончен.`,
+  rep:()=>`${who()} | Пост ${P.post} | Состав: ${P.crew} | ${P.cnt*10} минут | Код: ${P.code} | Доклад окончен.`,
+  off:()=>`${who()} | Пост ${P.post} сдал | Код: ${P.code} | Доклад окончен.`,
 };
 function siren(sec=4){
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sawtooth';o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.1);
@@ -473,11 +477,13 @@ async function keepAwake(on){try{if(on&&'wakeLock' in navigator){wake=await navi
 document.addEventListener('visibilitychange',()=>{if(P.run&&document.visibilityState==='visible')keepAwake(true)});
 function renderPost(){
   const box=$('#post');
-  if(!P.run){box.innerHTML=`<h2>Пост: напоминалка и доклады</h2><p class="meta">Выбери пост, срок и состав. Сайт соберёт доклады, а каждые 10 минут включит сирену, чтобы не пропустить доклад в рацию. Держи вкладку открытой и экран включённым: в фоне браузер звук не воспроизводит.</p>
+  if(!P.run){box.innerHTML=`<h2>Пост: напоминалка и доклады</h2><p class="meta">Выбери звание, фамилию, пост, срок, состав и код. Сайт соберёт доклады по форме, а каждые 10 минут включит сирену, чтобы не пропустить доклад в рацию. Держи вкладку открытой и экран включённым: в фоне браузер звук не воспроизводит.</p>
     <div class="frm"><label>Пост<select id="ppost">${POSTS.map(p=>`<option${p===P.post?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
-    <label>Позывной (необязательно)<input id="pcall" value="${esc(P.call)}" placeholder="Например: Арбат-12"></label></div>
+    <label>Звание<select id="prank">${RANKS.map(r=>`<option${r===P.rank?' selected':''}>${esc(r)}</option>`).join('')}</select></label>
+    <label>Фамилия<input id="pfam" value="${esc(P.fam)}" placeholder="Иванов" autocomplete="off"></label></div>
     <div class="meta">Срок на посту</div><div class="seg" id="pdur">${[30,60,90,120].map(m=>`<button type="button" data-dur="${m}" aria-pressed="${P.dur===m}">${m} мин${m===90?'':''}</button>`).join('')}</div>
     <div class="meta" style="margin-top:12px">Состав</div><div class="seg" id="pcrew">${[1,2,3,4].map(n=>`<button type="button" data-crew="${n}" aria-pressed="${P.crew===n}">${n}</button>`).join('')}</div>
+    <div class="meta" style="margin-top:12px">Код</div><div class="seg">${['0','1','2','3'].map(c=>`<button type="button" data-code="${c}" aria-pressed="${P.code===c}">Код ${c}</button>`).join('')}</div>
     <div class="rep"><code id="pprev">${esc(PTXT.on())}</code><button class="btn ghost" type="button" data-copyt="on">Копировать</button></div>
     <div class="erow"><button class="btn" type="button" data-pstart="1">Заступить на пост</button><button class="btn ghost" type="button" data-ptest="1">Проверить звук</button></div>`;return}
   const now=Date.now(),toNext=P.next-now,toEnd=P.end-now;
@@ -495,14 +501,15 @@ function postTick(){
   else if(P.due&&now-P.last>=60000){siren(2);P.last=now}
   const n=$('#cnext'),e=$('#cend');if(n&&!P.due)n.textContent=mmss(P.next-now);if(e)e.textContent=mmss(P.end-now);
 }
-$('#post').addEventListener('change',e=>{if(e.target.id==='ppost'){P.post=e.target.value;$('#pprev').textContent=PTXT.on()}});
-$('#post').addEventListener('input',e=>{if(e.target.id==='pcall'){P.call=e.target.value.trim().slice(0,40);$('#pprev').textContent=PTXT.on()}});
+$('#post').addEventListener('change',e=>{if(e.target.id==='ppost')P.post=e.target.value;if(e.target.id==='prank'){P.rank=e.target.value;saveMe()}const pv=$('#pprev');if(pv)pv.textContent=PTXT.on()});
+$('#post').addEventListener('input',e=>{if(e.target.id==='pfam'){P.fam=e.target.value.trim().slice(0,30);saveMe();$('#pprev').textContent=PTXT.on()}});
 $('#post').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.dur){P.dur=+b.dataset.dur;renderPost()}
   else if(b.dataset.crew){P.crew=+b.dataset.crew;renderPost()}
+  else if(b.dataset.code){P.code=b.dataset.code;renderPost()}
   else if(b.dataset.ptest)siren(2);
-  else if(b.dataset.pstart){siren(.3);const now=Date.now();Object.assign(P,{run:true,start:now,end:now+P.dur*60000,next:now+600000,due:false});keepAwake(true);clearInterval(pTick);pTick=setInterval(postTick,1000);renderPost();copyTxt(PTXT.on())}
-  else if(b.dataset.done){P.due=false;P.next=Date.now()+600000;$('#alarm')?.remove();renderPost()}
+  else if(b.dataset.pstart){siren(.3);const now=Date.now();Object.assign(P,{run:true,start:now,end:now+P.dur*60000,next:now+600000,due:false,cnt:1});keepAwake(true);clearInterval(pTick);pTick=setInterval(postTick,1000);renderPost();copyTxt(PTXT.on())}
+  else if(b.dataset.done){copyTxt(PTXT.rep());P.cnt++;P.due=false;P.next=Date.now()+600000;$('#alarm')?.remove();renderPost()}
   else if(b.dataset.pstop){P.run=false;clearInterval(pTick);keepAwake(false);$('#alarm')?.remove();copyTxt(PTXT.off());renderPost()}
   else if(b.dataset.copyt)copyTxt(PTXT[b.dataset.copyt]());
 });
