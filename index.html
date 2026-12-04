@@ -18,6 +18,10 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body>.view{flex:1 0 auto}
+body>footer{margin-top:auto}
+[hidden]{display:none!important}
 h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
 button,input,select{font:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
