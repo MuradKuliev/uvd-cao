@@ -58,9 +58,8 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 </header>
 
 <style>
-.hero{background:radial-gradient(120% 90% at 50% 0%,#1d5fc0 0%,var(--blue2) 60%,#071b3d 100%);color:#fff;padding:clamp(24px,4vw,44px) 0 clamp(100px,24vw,232px);position:relative;overflow:hidden;isolation:isolate}
-.kreml{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,900px);height:auto;opacity:.55;z-index:-1;pointer-events:none}
-.hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(6px,1.2vw,12px);background:#3a76d6;opacity:.55;z-index:-1}
+.hero{background:radial-gradient(120% 90% at 50% 0%,#1d5fc0 0%,var(--blue2) 60%,#071b3d 100%);color:#fff;padding:clamp(24px,4vw,44px) 0 clamp(100px,20vw,350px);position:relative;overflow:hidden;isolation:isolate}
+.kreml{position:absolute;left:0;bottom:0;width:100%;height:clamp(90px,19vw,340px);object-fit:fill;opacity:.55;z-index:-1;pointer-events:none}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(40% 50% at 47% 100%,rgba(255,200,120,.18),transparent 70%);z-index:-1}
 .hero h1{font-size:clamp(28px,4.4vw,46px);font-weight:800;max-width:18ch}
 .hero p{margin:10px 0 18px;opacity:.85;max-width:60ch}
