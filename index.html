@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Центр УВД по ЦАО</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-work: служебный справочник, который открывают посреди смены
+   IDEA бело-синяя ливрея патрульной машины: синее поле, белый текст, тонкая красно-синяя полоса
+   PICTURE на главной — большая строка поиска по всем документам в синем поле, ответы сразу под ней
+   COLOUR белый / ночной #0c1422, полицейский синий #1550a8, красный #d6282f как акцент
+   TYPE Golos Text 800 для заголовков + Golos Text 400
+   LAYOUT синяя шапка с навигацией, под ней вид; на телефоне навигация прокручивается строкой */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1422);--ink:light-dark(#0e1726,#e8eef8);--mute:light-dark(#566176,#9aa7bd);--line:light-dark(#dde3ec,#223047);--card:light-dark(#f4f7fb,#131d2f);--blue:#1550a8;--blue2:light-dark(#0f3f88,#0b2b5c);--red:#d6282f;--hi:light-dark(#fff1a8,#5a4b00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button,input,select{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+mark{background:var(--hi);color:inherit;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff}
+.stripe{height:6px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 38%,#0a2d66 38% 100%)}
+.brand{display:flex;align-items:center;gap:14px;padding:16px 0 10px}
+.brand svg{width:46px;height:52px;flex:none}
+.brand b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.brand span{font-size:14px;opacity:.85}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:500;font-size:15px;opacity:.85}
+nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+nav a[aria-current]{background:#fff;color:var(--blue);opacity:1;font-weight:700}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo.webp" alt="" width="84" height="49" style="flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))">
+      <div><b>Центр УВД по ЦАО</b><span>Справочник и экзамены · игровая организация RMRP «Арбат»</span></div>
+    </div>
+    <nav id="nav" aria-label="Разделы">
+      <a href="#home">Поиск</a><a href="#otdely">Отделы</a><a href="#ustav">Устав</a><a href="#uk">УК</a><a href="#koap">КоАП</a><a href="#pk">Процессуальный</a><a href="#codes">Тен-коды</a><a href="#memo">Памятка</a><a href="#exam">Экзамен</a>
+    </nav>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<style>
+.hero{background:var(--blue2);color:#fff;padding:clamp(24px,4vw,44px) 0 clamp(22px,3vw,34px)}
+.hero h1{font-size:clamp(28px,4.4vw,46px);font-weight:800;max-width:18ch}
+.hero p{margin:10px 0 18px;opacity:.85;max-width:60ch}
+.sbox{display:flex;gap:8px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sbox input{flex:1;border:0;outline:0;background:transparent;color:#0e1726;font-size:18px;padding:12px 10px;min-height:48px}
+.sbox select{border:0;background:#eef2f8;color:#0e1726;border-radius:10px;padding:0 10px;min-height:48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chips button:hover{background:rgba(255,255,255,.24)}
+.res{padding:22px 0 48px}
+.meta{color:var(--mute);font-size:14px;margin-bottom:12px}
+.art{border-top:1px solid var(--line);padding:16px 0}
+.art h3{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.tag.r{background:var(--red)}.tag.g{background:#3c4a60}
+.ch{font-size:13px;color:var(--mute);margin-top:2px}
+.tx{white-space:pre-line;margin-top:8px;max-width:78ch}
+.empty{padding:28px;background:var(--card);border-radius:14px;color:var(--mute)}
+</style>
+<main id="v-home" class="view">
+  <section class="hero"><div class="wrap">
+    <h1>Найди статью, код или правило за пару секунд</h1>
+    <p>Внутренний устав, УК, КоАП, Процессуальный кодекс и тен-коды в одном поиске. Ищи по номеру («67», «10-80») или по словам («права задержанного»).</p>
+    <form class="sbox" id="sform" role="search">
+      <input id="q" type="search" placeholder="Например: неповиновение, 93, отпуск, 10-23" autocomplete="off" aria-label="Поиск">
+      <select id="scope" aria-label="Где искать"><option value="all">Везде</option><option value="ustav">Устав</option><option value="uk">УК</option><option value="koap">КоАП</option><option value="pk">ПК</option><option value="codes">Коды</option></select>
+    </form>
+    <div class="chips" id="chips"></div>
+  </div></section>
+  <section class="res"><div class="wrap" id="results"></div></section>
+</main>
+
+<style>
+.doc{padding:28px 0 56px;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px}
+.doc h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:6px}
+.toc{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px}
+.toc input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;margin-bottom:8px}
+.toc a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 8px;border-radius:8px}
+.toc a:hover{background:var(--card)}
+.src{font-size:14px;color:var(--mute);margin-bottom:8px}
+.src a{color:var(--blue)}
+@media(max-width:820px){.doc{grid-template-columns:minmax(0,1fr);gap:16px}.toc{position:static;max-height:260px}}
+</style>
+<main id="v-doc" class="view" hidden><div class="wrap doc">
+  <aside class="toc"><input id="dq" type="search" placeholder="Фильтр по разделу" aria-label="Фильтр"><div id="toc"></div></aside>
+  <div><h2 id="dtitle"></h2><div class="src" id="dsrc"></div><div id="dbody"></div></div>
+</div></main>
+
+<style>
+.codes{padding:28px 0 56px}
+.codes h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:16px 0 30px}
+.code{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:var(--bg)}
+.code b{font-size:22px;font-weight:800;color:var(--blue);white-space:nowrap;min-width:4.2em}
+.code.hot{border-color:var(--blue);background:var(--card)}
+.code span{font-size:15px}
+.note{border-left:4px solid var(--red);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;max-width:80ch}
+.flip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.btn:disabled{opacity:.5;cursor:default}
+#drill{font-size:22px;font-weight:700;min-height:1.5em}
+</style>
+<main id="v-codes" class="view" hidden><div class="wrap codes">
+  <h2>Тен-коды и ситуационные коды</h2>
+  <p class="meta">Выделены самые частые. Источник: памятка по тен-кодам (made by fovoritov).</p>
+  <div class="cgrid" id="tcodes"></div>
+  <h2 style="font-size:28px">Ситуационные коды</h2>
+  <div class="cgrid" id="scodes"></div>
+  <div class="note"><b>Внимание:</b> в Уставе (ст. 15.5) Коды 1–3 описаны иначе: Код 1 — обстановка спокойная, Код 2 — скопление подозрительных лиц, Код 3 — проникновение или вооружённое нападение. Уточните у руководства, какая версия действует.</div>
+  <h2 style="font-size:28px;margin-top:34px">Тренажёр</h2>
+  <div class="flip"><div id="drill">Нажми «Следующий код»</div></div>
+  <div class="flip"><button class="btn" id="dnext" type="button">Следующий код</button><button class="btn ghost" id="dshow" type="button" disabled>Показать ответ</button></div>
+</div></main>
+
+<style>
+.memo{padding:28px 0 56px}
+.memo h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:16px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.mcard{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--bg)}
+.mcard h3{font-size:20px;font-weight:800;margin-bottom:10px;color:var(--blue)}
+.mcard ol,.mcard ul{margin:0;padding-left:1.3em}.mcard li{margin:4px 0}
+.mcard .ref{font-size:13px;color:var(--mute);margin-top:10px}
+.big{font-size:clamp(28px,3vw,36px);font-weight:800;color:var(--red);white-space:nowrap}
+.times{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline}
+</style>
+<main id="v-memo" class="view" hidden><div class="wrap memo">
+  <h2>Памятка: задержание и арест</h2>
+  <div class="mgrid">
+    <div class="mcard"><h3>Порядок задержания</h3><ol><li>Спецсредства: наручники, при необходимости тайзер или дубинка.</li><li>Представиться: удостоверение, должность, звание, фамилия.</li><li>Огласить инкриминируемые статьи.</li><li>Первичный обыск: паспорт и нелегал, ничего не изымаем.</li><li>Доставить в КПЗ или отдел.</li><li>Реализовать права, если задержанный просит.</li></ol><div class="ref">ПК ст. 10.1 · памятка «Задержание и арест»</div></div>
+    <div class="mcard"><h3>Права задержанного</h3><ul><li>Не свидетельствовать против себя — всегда.</li><li>Вызвать адвоката и требовать его присутствия.</li><li>Конфиденциальная беседа с адвокатом — до 5 минут.</li><li>Один звонок любому лицу — до 2 минут.</li></ul><p style="margin:10px 0 0">Реализуются в КПЗ/СИЗО, по запросу, до перехода к аресту. Устный отказ — право повторно не даётся.</p><div class="ref">ПК ст. 8, 9</div></div>
+    <div class="mcard"><h3>Порядок ареста</h3><ol><li>Уведомить и разъяснить причину: назвать статьи и кратко описать.</li><li>Вторичный обыск: изъять нелегал в зип-пакеты, убрать в сейф.</li><li>Произвести арест, заполнив личное дело (статьи и кодекс).</li></ol><div class="ref">ПК ст. 18.2, 18.3, 19.2</div></div>
+    <div class="mcard"><h3>Сроки и ожидание</h3><div class="times"><span class="big">60 мин</span><span>максимум задержания</span><span class="big">35 сек</span><span>на оплату штрафа, потом ст. 67 УК</span><span class="big">5 мин</span><span>ожидание адвоката по вызову</span><span class="big">5+10</span><span>ответ и приезд СК, прокуратуры, руководства при задержании госслужащего</span><span class="big">72 ч</span><span>хранить видеофиксацию</span></div><div class="ref">ПК ст. 6.1, 7.1, 9.6, 10.3, 15.4</div></div>
+    <div class="mcard"><h3>Основания для задержания</h3><ul><li>Застигнут при совершении или сразу после (если есть арест или лишение свободы).</li><li>3 и более очевидца или потерпевших указывают на лицо.</li><li>Явные следы правонарушения.</li><li>Скрывает лицо и не даёт документ — для установления личности.</li><li>Не оплатил штраф за 35 секунд (ст. 67 УК).</li><li>Розыск, видеофиксация от очевидца, ориентировка по рации.</li></ul><div class="ref">ПК ст. 7.1</div></div>
+    <div class="mcard"><h3>Госслужащие и неприкосновенность</h3><ul><li>Госслужащего при исполнении полиция задерживает сама, только если он открыл огонь без причины, применил спецсредства без оснований или по ст. 37, 55, 78 УК.</li><li>Неприкосновенность (судьи, председатели СФ, Правительства, Госдумы) и правовая защита (прокуратура, СК): только гл. IX КоАП или ст. 37, 38, 70, 71, 73, 89, 90 УК.</li><li>Иначе — зафиксировать на видео и рапорт руководителю СК или прокурору.</li></ul><div class="ref">ПК ст. 12.3, 17</div></div>
+  </div>
+</div></main>
+
+<style>
+.deps{padding:28px 0 56px}
+.deps h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
+.dcard{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg);border-top:6px solid var(--blue)}
+.dcard:hover{border-color:var(--blue);background:var(--card)}
+.dcard b{font-size:24px;font-weight:800;color:var(--blue)}
+.dcard span{font-size:15px;color:var(--mute)}
+.dcard small{margin-top:auto;font-size:14px;font-weight:700}
+.dep{padding:24px 0 56px}
+.back{color:var(--blue);text-decoration:none;font-weight:700;display:inline-block;padding:8px 0}
+.dhead{background:var(--card);border-radius:18px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:8px 0 22px}
+.dhead h2{font-size:clamp(28px,4vw,44px);font-weight:800}
+.dhead p{margin:8px 0 0;max-width:70ch}
+.abbr{font-size:clamp(40px,7vw,72px);font-weight:800;color:var(--blue);line-height:1;white-space:nowrap}
+.dcols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+.box{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.box h3{font-size:20px;font-weight:800;margin-bottom:10px}
+.box ul{margin:0;padding-left:1.2em}.box li{margin:5px 0}
+.pos{display:grid;gap:10px}.pos div{border-left:3px solid var(--blue);padding-left:12px}.pos b{display:block}
+.exm{border:2px solid var(--blue);border-radius:14px;padding:16px;margin-bottom:12px}
+.exm h4{margin:0;font-size:19px}
+.exm p{margin:4px 0 10px;color:var(--mute);font-size:15px}
+.unlock{display:flex;gap:8px;flex-wrap:wrap}
+.unlock input{width:9em;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:46px;font-size:18px;letter-spacing:.2em;text-align:center}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+.msg.err{color:var(--red)}
+.go{display:inline-block;background:#1f8a4c;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 18px}
+@media(max-width:820px){.dcols{grid-template-columns:minmax(0,1fr)}.dhead{grid-template-columns:minmax(0,1fr)}.abbr{order:-1}}
+</style>
+<main id="v-otdely" class="view" hidden><div class="wrap deps">
+  <h2>Отделы УВД по ЦАО</h2>
+  <p class="meta">По порядку иерархии подразделений (ВУ ст. 20.2). Экзамены отделов открываются по коду: коды выдают инструкторы подразделения.</p>
+  <div class="dgrid" id="dgrid"></div>
+</div></main>
+<main id="v-dep" class="view" hidden><div class="wrap dep" id="dep"></div></main>
+
+<style>
+.exam{padding:28px 0 56px;max-width:860px}
+.exam h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.ebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:2;border-bottom:1px solid var(--line)}
+.prog{flex:1;height:10px;background:var(--card);border-radius:99px;overflow:hidden;min-width:120px}
+.prog i{display:block;height:100%;background:var(--blue);width:0}
+.timer{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--red)}
+.qcard{margin-top:18px}
+.qcard h3{font-size:clamp(20px,2.4vw,24px);font-weight:700;margin:6px 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;min-height:52px}
+.opt:hover{border-color:var(--blue)}
+.opt.sel{border-color:var(--blue);background:var(--card)}
+.opt.ok{border-color:#1f8a4c;background:color-mix(in srgb,#1f8a4c 12%,var(--bg))}
+.opt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:14px}
+.erow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.score{font-size:clamp(56px,9vw,88px);font-weight:800;line-height:1}
+.pass{color:#1f8a4c}.fail{color:var(--red)}
+.review .art h3{font-size:16px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.mode{border:2px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.mode h3{font-size:22px;font-weight:800}
+.mode p{color:var(--mute);margin:6px 0 14px}
+#ename{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px;min-height:48px;font-size:16px;margin:12px 0 4px}
+</style>
+<main id="v-exam" class="view" hidden><div class="wrap"><div class="exam" id="exam"></div></div></main>
+
+<style>
+footer{background:var(--blue2);color:#fff;font-size:14px}
+footer .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:#fff}
+</style>
+<footer><div class="stripe"></div><div class="wrap"><span>Центр УВД по ЦАО ГУ МВД АФО · игровая организация сервера RMRP «Арбат»</span><span>Кодексы: <a href="https://forum.rmrp.ru/threads/ugolovnyj-kodeks-rossijskoj-federacii.58209/">УК</a> · <a href="https://forum.rmrp.ru/threads/kodeks-ob-administrativnyx-pravonarushenijax-rossijskoj-federacii.58229/">КоАП</a> · <a href="https://forum.rmrp.ru/threads/processualnyj-kodeks-rossijskoj-federacii.58424/">ПК</a></span></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null;
+const NAMES={ustav:'Внутренний устав',uk:'Уголовный кодекс',koap:'КоАП',pk:'Процессуальный кодекс',codes:'Тен-коды'};
+const SRC={ustav:'ВУ УВД по ЦАО ГУ МВД АФО, утверждён 30.11.2026 № 390',uk:'УК РФ (RMRP), ред. 25.07.2025. Ст. 69–99 даны кратко: состав и наказание',koap:'КоАП РФ (RMRP), ред. 25.07.2025. Глава IX (ПДД) не включена — это сфера ГИБДД',pk:'ПК РФ (RMRP), ред. 25.07.2025. Ст. 20–26 даны кратко, глава VII (ГИБДД) не включена'};
+const TAG={ustav:'ВУ',uk:'УК',koap:'КоАП',pk:'ПК',codes:'Код'};
+
+function hl(text,terms){let t=esc(text);for(const w of terms){if(w.length<2)continue;t=t.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')}return t}
+function artHTML(k,a,terms,full){
+  const title=a.title||'';
+  let tx=a.t||'';
+  if(!full&&tx.length>520){const i=terms.length?tx.toLowerCase().indexOf(terms[0]):-1;const s=Math.max(0,i-160);tx=(s?'… ':'')+tx.slice(s,s+520)+'…'}
+  return `<article class="art" id="${k}-${esc(a.n)}"><h3><span class="tag ${k==='uk'?'r':k==='ustav'?'g':''}">${TAG[k]} ${esc(a.n)}</span>${hl(title,terms)}</h3>${a.ch?`<div class="ch">${esc(a.ch)}</div>`:''}<div class="tx">${hl(tx,terms)}</div></article>`;
+}
+function all(){
+  const out=[];for(const k of ['ustav','uk','koap','pk'])for(const a of D[k])out.push([k,a]);
+  for(const c of D.codes.concat(D.sit))out.push(['codes',{n:c[0],title:c[1],t:'',ch:''}]);
+  return out;
+}
+function search(){
+  const raw=$('#q').value.trim().toLowerCase(),scope=$('#scope').value,box=$('#results');
+  if(!D){box.innerHTML='<div class="empty">Загрузка документов…</div>';return}
+  if(!raw){box.innerHTML='<p class="meta">Частые темы — нажми на подсказку выше или начни вводить.</p>'+['pk|8','pk|7','uk|67','ustav|6.38','koap|8.7'].map(s=>{const[k,n]=s.split('|');const a=D[k].find(x=>x.n===n);return a?artHTML(k,a,[],false):''}).join('');return}
+  const terms=raw.split(/\s+/).filter(Boolean);
+  const isNum=/^[\d.\-]+$/.test(raw)||/^(10-\d+|код\s*\d+)$/.test(raw);
+  let rows=all().filter(([k])=>scope==='all'||scope===k).map(([k,a])=>{
+    const n=String(a.n).toLowerCase(),h=((a.title||'')+' '+a.t+' '+(a.ch||'')).toLowerCase();
+    let s=0;
+    if(n===raw||n==='код '+raw.replace('код','').trim())s+=100;else if(isNum&&(n.startsWith(raw+'.')||n.startsWith(raw+'-')))s+=60;
+    if(!isNum||s===0){let ok=true;for(const w of terms){if(h.includes(w)||n.includes(w)){s+=10+(String(a.title||'').toLowerCase().includes(w)?15:0)}else ok=false}if(!ok&&s<100)s=0}
+    return [s,k,a]}).filter(r=>r[0]>0).sort((x,y)=>y[0]-x[0]);
+  const shown=rows.slice(0,40);
+  box.innerHTML=`<div class="meta">Найдено: ${rows.length}${rows.length>40?' · показаны первые 40':''}</div>`+(shown.length?shown.map(([s,k,a])=>artHTML(k,a,terms,false)).join(''):'<div class="empty">Ничего не нашлось. Попробуй другое слово или номер статьи.</div>');
+}
+
+const CHIPS=[['Права задержанного','права задержанного'],['Основания задержания','основания для задержания'],['Неуплата штрафа','67'],['Отпуск','отпуск'],['Головной убор','головной убор'],['Неповиновение','неповиновение'],['Погоня','погоня']];
+$('#chips').innerHTML=CHIPS.map(c=>`<button type="button" data-q="${esc(c[1])}">${esc(c[0])}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#q').value=b.dataset.q;search()}});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();search()});
+let st;$('#q').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(search,140)});
+$('#scope').addEventListener('change',search);
+
+let curDoc='';
+function renderDoc(k){
+  curDoc=k;$('#dtitle').textContent=NAMES[k];$('#dsrc').textContent=SRC[k];$('#dq').value='';
+  if(!D){$('#dbody').innerHTML='<div class="empty">Загрузка…</div>';return}
+  const list=D[k];const chs=[...new Set(list.map(a=>a.ch).filter(Boolean))];
+  $('#toc').innerHTML=chs.map((c,i)=>`<a href="#${k}" data-go="${i}">${esc(c.replace(/^(ГЛАВА|Глава)\s*/,'').split(' / ').pop())}</a>`).join('');
+  $('#dbody').innerHTML=chs.map((c,i)=>`<h3 id="ch-${i}" style="font-size:20px;margin:26px 0 4px;color:var(--blue)">${esc(c)}</h3>`+list.filter(a=>a.ch===c).map(a=>artHTML(k,{...a,ch:''},[],true)).join('')).join('');
+}
+$('#toc').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.getElementById('ch-'+a.dataset.go)?.scrollIntoView({behavior:'smooth'})});
+$('#dq').addEventListener('input',()=>{const v=$('#dq').value.toLowerCase();for(const a of $('#dbody').querySelectorAll('.art'))a.hidden=v&&!a.textContent.toLowerCase().includes(v)});
+
+function renderCodes(){
+  const c=x=>`<div class="code${x[2]?' hot':''}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`;
+  $('#tcodes').innerHTML=D.codes.map(c).join('');$('#scodes').innerHTML=D.sit.map(c).join('');
+}
+let dcur=null;
+$('#dnext').addEventListener('click',()=>{if(!D)return;const pool=D.codes.concat(D.sit);dcur=pool[Math.floor(Math.random()*pool.length)];const rev=Math.random()<.5;dcur.rev=rev;$('#drill').textContent=rev?dcur[1]+' — какой код?':dcur[0]+' — что значит?';$('#dshow').disabled=false});
+$('#dshow').addEventListener('click',()=>{if(!dcur)return;$('#drill').textContent=dcur[0]+' — '+dcur[1];$('#dshow').disabled=true});
+
+/* экзамен */
+const E={st:'menu',qs:[],i:0,ans:[],end:0,name:'',mode:''};
+let tick=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startExam(mode){
+  const n=mode==='full'?50:20;
+  E.qs=shuffle(D.q).slice(0,n).map(q=>{const ord=shuffle([0,1,2,3]);return{src:q[0],q:q[1],o:ord.map(i=>q[2][i]),c:ord.indexOf(q[3])}});
+  E.i=0;E.ans=Array(n).fill(-1);E.mode=mode;E.st='run';E.end=Date.now()+(mode==='full'?30:12)*60000;E.name=$('#ename')?.value.trim()||'';
+  clearInterval(tick);tick=setInterval(()=>{if(E.st!=='run')return;const left=E.end-Date.now();if(left<=0){finish();return}const t=$('#tmr');if(t){const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0');t.classList.toggle('low',left<120000)}},500);
+  renderExam();
+}
+function finish(){E.st='done';clearInterval(tick);renderExam()}
+function renderExam(){
+  const box=$('#exam');
+  if(!D){box.innerHTML='<div class="empty">Загрузка вопросов…</div>';return}
+  if(E.st==='menu'){
+    box.innerHTML=`<h2>Экзамен на переаттестацию</h2><p class="meta">Банк из 50 вопросов по Уставу, ПК, УК, КоАП и тен-кодам. Вопросы и варианты каждый раз перемешиваются.</p>
+    <label for="ename" class="meta">Имя Фамилия | Статик</label><input id="ename" placeholder="Иван Иванов | 12345" autocomplete="off">
+    <div class="modes"><div class="mode"><h3>Тренировка</h3><p>20 случайных вопросов · 12 минут · после ответа сразу видно, верно или нет.</p><button class="btn" type="button" data-m="train">Начать тренировку</button></div>
+    <div class="mode"><h3>Полный экзамен</h3><p>50 вопросов · 30 минут · проход от 80% (40 из 50). Ответы покажем в конце.</p><button class="btn" type="button" data-m="full">Начать экзамен</button></div></div>`;
+    return;
+  }
+  if(E.st==='run'){
+    const q=E.qs[E.i],a=E.ans[E.i],train=E.mode==='train',answered=a>-1;
+    box.innerHTML=`<div class="ebar"><b>${E.i+1} / ${E.qs.length}</b><div class="prog"><i style="width:${(E.ans.filter(x=>x>-1).length/E.qs.length*100).toFixed(1)}%"></i></div><span class="timer" id="tmr">…</span></div>
+    <div class="qcard"><div class="meta">${train&&answered?esc(q.src):'Вопрос '+(E.i+1)}</div><h3>${esc(q.q)}</h3>
+    ${q.o.map((o,j)=>{let c='';if(train&&answered){c=j===q.c?'ok':(j===a?'no':'')}else if(a===j)c='sel';return`<button type="button" class="opt ${c}" data-o="${j}"${train&&answered?' disabled':''}><b>${'АБВГ'[j]}</b><span>${esc(o)}</span></button>`}).join('')}
+    <div class="erow"><button class="btn ghost" type="button" data-nav="-1"${E.i===0?' disabled':''}>Назад</button>${E.i<E.qs.length-1?'<button class="btn" type="button" data-nav="1">Далее</button>':''}<button class="btn ghost" type="button" data-fin="1" style="margin-left:auto">Завершить</button></div></div>`;
+    return;
+  }
+  const ok=E.qs.reduce((s,q,i)=>s+(E.ans[i]===q.c?1:0),0),pct=Math.round(ok/E.qs.length*100),pass=pct>=80;
+  box.innerHTML=`<h2>${E.mode==='full'?'Результат экзамена':'Результат тренировки'}</h2>${E.name?`<p class="meta">${esc(E.name)} · ${new Date().toLocaleString('ru-RU')}</p>`:''}
+  <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:16px 0"><div class="score ${pass?'pass':'fail'}">${pct}%</div><div><b style="font-size:22px">${pass?'СДАЛ':'НЕ СДАЛ'}</b><div class="meta">Верно ${ok} из ${E.qs.length} · порог 80%</div></div></div>
+  <div class="erow"><button class="btn" type="button" data-again="1">Ещё раз</button><button class="btn ghost" type="button" data-copy="1">Скопировать результат</button><span id="cpd" class="meta"></span></div>
+  <h3 style="margin:28px 0 6px;font-size:22px">Разбор ошибок</h3><div class="review">${E.qs.map((q,i)=>E.ans[i]===q.c?'':`<div class="art"><h3><span class="tag r">${esc(q.src)}</span>${esc(q.q)}</h3><div class="tx">Твой ответ: ${E.ans[i]>-1?esc(q.o[E.ans[i]]):'нет ответа'}\nПравильно: <b>${esc(q.o[q.c])}</b></div></div>`).join('')||'<p>Ошибок нет.</p>'}</div>`;
+}
+$('#exam').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m)startExam(b.dataset.m);
+  else if(b.dataset.o!==undefined){E.ans[E.i]=+b.dataset.o;renderExam()}
+  else if(b.dataset.nav){E.i=Math.max(0,Math.min(E.qs.length-1,E.i+ +b.dataset.nav));renderExam()}
+  else if(b.dataset.fin)finish();
+  else if(b.dataset.again){E.st='menu';renderExam()}
+  else if(b.dataset.copy){const ok=E.qs.reduce((s,q,i)=>s+(E.ans[i]===q.c?1:0),0);const t=`Переаттестация УВД: ${E.name||'без имени'} — ${ok}/${E.qs.length} (${Math.round(ok/E.qs.length*100)}%), ${ok/E.qs.length>=.8?'СДАЛ':'НЕ СДАЛ'}`;navigator.clipboard?.writeText(t).then(()=>$('#cpd').textContent='Скопировано').catch(()=>$('#cpd').textContent=t)}
+});
+
+/* отделы */
+const EX={pere:{s:"tJCJ5grCJPaZjwtZ/vHp7A==",i:"/hbHen/YSypIP9WK",c:"qCoD3RgeF7Qk11APBf8r1N4oDMctfgskmAeesJt4udPpJ9bvNkTY2YaFyVJG6x6/PbyzudpHqw=="},itog:{s:"6c3+e4UXHsBptCQV1laY3g==",i:"5byFwb7au6PBKrkw",c:"1S2J888a7FHJ4lQzE5ReMwy8rc/mHBSufGP0i0z5tWhiwxW6W493eSbGHKMIEuFqfHK9KCIsSA=="}};
+const DEPS=[
+{id:'osb',abbr:'ОСБ',name:'Отдел собственной безопасности',art:'ВУ гл. VI ч. I, ст. 8; проверки — гл. V ч. III',
+ about:'Предупреждает, выявляет и пресекает правонарушения среди сотрудников, следит за законностью и чистотой работы полиции. Высшее право надзора за соблюдением законов, НПА и Устава внутри УВД.',
+ duties:['Пресечение нарушений дисциплины, административных и уголовных правонарушений сотрудников','Контроль за безопасным обращением с оружием, спецсредствами и техникой','Надзор за всеми подразделениями УВД по ЦАО','Приём жалоб на сотрудников и расследование инцидентов','Право требовать документы, лицензии, служебные материалы и объяснения','Вызов сотрудников для дачи объяснений','Профилактика правонарушений и поддержание дисциплины'],
+ pos:[['Начальник ОСБ','Руководит подразделением, назначает проверки'],['Заместитель начальника ОСБ','Заменяет начальника'],['Начальник оперуполномоченной группы','Следит за личным составом оперуполномоченных'],['Заместитель начальника опергруппы','Заменяет начальника опергруппы'],['Старший оперуполномоченный','Контроль за оперуполномоченными и стажёрами, ОРМ'],['Оперуполномоченный','Оперативные дела, заявления граждан на сотрудников, ОРМ'],['Стажёр ОСБ','Проходит стажировку в отделе']],
+ facts:['Начальник ОСБ и заместители выдают взыскания сотрудникам до капитана включительно (ст. 8.2)','Майору и выше взыскание выдаёт только Начальник УВД (ст. 5.13)','Плановых проверок одного подразделения — не больше двух в месяц (ст. 7.3)','Старший состав «Грома» не может созывать ОСБ на поставки (ст. 10.1 п. 8)'],ex:[]},
+{id:'ugro',abbr:'УГРО',name:'Управление уголовного розыска',art:'ВУ гл. VI ч. II, ст. 9',
+ about:'Оперативное подразделение: предупреждение, выявление и раскрытие тяжких и особо тяжких преступлений, ОРМ, розыск лиц, скрывающихся от следствия и суда, на территории АФО.',
+ duties:['Раскрытие общеуголовных преступлений, установление причастных лиц','ОРМ, наружное наблюдение, опросы, сбор доказательной базы','Розыск скрывшихся, уклоняющихся от наказания и пропавших без вести','Разработка и пресечение ОПГ, банд и криминальных структур','Приём заявлений о преступлениях, доследственные проверки','Взаимодействие с ОСН «Гром» при силовых задержаниях','Присутствие на поставках по приказу руководства'],
+ pos:[['Начальник УГРО','Организация оперативно-служебной деятельности, контроль ОРМ'],['Заместитель начальника УГРО','Заменяет начальника, контроль оперативных дел'],['Старший оперуполномоченный','Сложные ОРМ, разработки по ОПГ, обучение оперов и стажёров'],['Оперуполномоченный','Раскрытие преступлений, розыск, сбор доказательств, ОРМ'],['Стажёр УГРО','Испытательный срок под руководством старшего состава']],
+ facts:['Может работать в гражданской одежде и на немаркированном транспорте при наличии удостоверения (ст. 9.2)','Второе место в иерархии подразделений после ОСБ (ст. 20.2)'],ex:[]},
+{id:'grom',abbr:'ГРОМ',name:'Отряд специального назначения «Гром»',art:'ВУ гл. VI ч. III, ст. 10',
+ about:'Элитное спецподразделение для высокорисковых операций: пресечение особо опасных преступлений, освобождение заложников, нейтрализация вооружённых преступников, антитеррор на территории АФО.',
+ duties:['Разведка и сбор информации об обстановке','Специальные операции, захват объектов, ключевые цели','Охрана высокопоставленных лиц, объектов и территорий','Специальные тренировки личного состава','Антитеррористические операции и борьба с организованной преступностью','Организация и защита поставок вооружения и снаряжения','Координация с госорганами по безопасности поставок'],
+ pos:[['Командир ОСН «Гром»','Порядок в подразделении, задачи руководства'],['Заместитель командира','Заменяет командира'],['Инструктор','Лекции по СВУ, проверка отчётов на повышение'],['Оперативник','Группа быстрого реагирования'],['Стажёр','Обучение основам гражданской обороны, стажировка 5 рабочих дней']],
+ facts:['Старший состав может созывать на поставки всех, кроме ОСБ и ОРЛС (ст. 10.1 п. 8)','Стажировка — 5 рабочих дней (ст. 10.2.6)'],ex:[]},
+{id:'pps',abbr:'ППС',name:'Патрульно-постовая служба',art:'ВУ гл. VI ч. IV, ст. 11',
+ about:'Основное подразделение полиции: круглосуточное патрулирование, охрана общественного порядка и оперативное реагирование на правонарушения на территории АФО.',
+ duties:['Безопасность граждан и охрана общественного порядка','Реагирование на вызовы граждан и других структур','Пресечение преступлений и правонарушений','Первая помощь пострадавшим','Присутствие на поставках по приказу руководства УВД, ОСБ, «Грома», ППС'],
+ pos:[['Учебный центр ППС','Методички, практические занятия, повышение квалификации, проверка отчётов'],['1 взвод ППС','Патрулирование и несение службы'],['2 взвод ППС','Патрулирование и несение службы']],
+ facts:['Начальник УЦ ППС может выдавать взыскания сотрудникам ППС с одобрения старшего состава ОСБ (ст. 11.3 «д»)','Доклад на посту — каждые 10 минут (памятка «Формы докладов в рацию»)'],ex:[]},
+{id:'orls',abbr:'ОРЛС',name:'Отдел по работе с личным составом',art:'ВУ гл. VI ч. V, ст. 12',
+ about:'Учебная деятельность и профессионально-психологический отбор: собеседования, обучение и экзамены для сотрудников.',
+ duties:['Специализированная работа и подготовка мероприятий','Собеседования и учёт поступивших на службу','Учебные материалы и практические занятия','Обучение сотрудников с рядового до капитана и проведение экзаменов','Обучение доп. подразделений, мобилизационных и резервных групп','Психологический отбор среди сотрудников'],
+ pos:[],facts:['Сотрудники могут обращаться в ОРЛС по любым вопросам службы (ст. 3.2)','Старший состав «Грома» не может созывать ОРЛС на поставки (ст. 10.1 п. 8)'],ex:[]},
+{id:'akademiya',abbr:'АКАД',name:'Академия УВД по ЦАО',art:'ВУ ст. 2, 2.4, 3.4, 6.31, 6.33',
+ about:'Первая ступень службы: сюда попадают после собеседования, по заявке, переводом из другой организации или по приказу Начальника УВД. Курсант обязан пройти обучение за 7 дней.',
+ duties:['Пройти курс обучения в течение 7 дней (ст. 3.4)','Не покидать территорию УВД без сопровождения старшего по званию от сержанта (ст. 6.31)','После выпуска вступить в отдел в течение 24 часов, иначе отстранение от службы (ст. 6.33)'],
+ pos:[],facts:['Не прошёл академию за 7 дней — ЧС на 14 дней (ст. 2.4 п. 1)','Переводящимся из других организаций нужна переаттестация'],
+ ex:[{k:'pere',t:'Переаттестация',d:'Для сотрудников, пришедших переводом. 50 вопросов, 30 минут, проход от 80%.'},{k:'itog',t:'Итоговый экзамен',d:'Выпускной экзамен Академии.'}]}
+];
+function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function unlock(key,code){
+  const e=EX[key];const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.s),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.i)},k,b64(e.c));return new TextDecoder().decode(pt);
+}
+function renderDeps(){$('#dgrid').innerHTML=DEPS.map(d=>`<a class="dcard" href="#${d.id}"><b>${esc(d.abbr)}</b><strong>${esc(d.name)}</strong><span>${esc(d.about.slice(0,110))}…</span><small>${d.ex.length?'Экзаменов: '+d.ex.length:'Экзамены скоро'} →</small></a>`).join('')}
+function renderDep(id){
+  const d=DEPS.find(x=>x.id===id);
+  $('#dep').innerHTML=`<a class="back" href="#otdely">← Все отделы</a>
+  <div class="dhead"><div><h2>${esc(d.name)}</h2><p>${esc(d.about)}</p><div class="meta" style="margin-top:8px">${esc(d.art)}</div></div><div class="abbr">${esc(d.abbr)}</div></div>
+  <div class="dcols"><div>
+    <div class="box"><h3>Полномочия и обязанности</h3><ul>${d.duties.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    ${d.pos.length?`<div class="box"><h3>Должности</h3><div class="pos">${d.pos.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div></div>`:''}
+  </div><div>
+    <div class="box"><h3>Экзамены отдела</h3>${d.ex.length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p><form class="unlock" data-k="${x.k}"><input inputmode="numeric" autocomplete="off" placeholder="Код" aria-label="Код доступа: ${esc(x.t)}" maxlength="12"><button class="btn" type="submit">Открыть</button></form><div class="msg"></div></div>`).join('')+'<p class="meta">Код выдаёт инструктор подразделения.</p>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
+    <div class="box"><h3>Важно знать</h3><ul>${d.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  </div></div>`;
+}
+$('#dep').addEventListener('submit',async e=>{
+  const f=e.target.closest('form.unlock');if(!f)return;e.preventDefault();
+  const msg=f.nextElementSibling,code=f.querySelector('input').value.trim();
+  if(!code){msg.className='msg err';msg.textContent='Введите код';return}
+  msg.className='msg';msg.textContent='Проверяю…';
+  try{const url=await unlock(f.dataset.k,code);if(!/^https:\/\/onlinetestpad\.com\//.test(url))throw 0;msg.innerHTML='';const a=document.createElement('a');a.className='go';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Перейти к экзамену →';msg.appendChild(a)}
+  catch(err){msg.className='msg err';msg.textContent='Неверный код'}
+});
+
+function route(){
+  let h=location.hash.slice(1)||'home';
+  const views={home:'home',otdely:'otdely',osb:'dep',ugro:'dep',grom:'dep',pps:'dep',orls:'dep',akademiya:'dep',ustav:'doc',uk:'doc',koap:'doc',pk:'doc',codes:'codes',memo:'memo',exam:'exam'};
+  if(!views[h])h='home';
+  for(const v of document.querySelectorAll('.view'))v.hidden=v.id!=='v-'+views[h];
+  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(views[h]==='dep'?'otdely':h));
+  if(views[h]==='doc')renderDoc(h);
+  if(h==='otdely')renderDeps();
+  if(views[h]==='dep')renderDep(h);
+  if(h==='home')search();
+  if(h==='codes'&&D)renderCodes();
+  if(h==='exam'&&E.st!=='run')renderExam();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.querySelectorAll('#results,#dbody,#exam').forEach(b=>b.innerHTML='<div class="empty">Не удалось загрузить документы. Обнови страницу.</div>')});
+}
+</script>
+</body>
+</html>
