@@ -464,7 +464,7 @@ let pTick=null,wake=null,actx=null;
 const who=()=>`Докладывает ${P.rank} ${P.fam||'Фамилия'}`;
 const PTXT={
   on:()=>`${who()} | Заступил на пост ${P.post} | Состав: ${P.crew} | Код: ${P.code} | Доклад окончен.`,
-  rep:()=>`${who()} | Пост ${P.post} | Состав: ${P.crew} | ${Math.min(P.cnt*10,P.dur)} минут | Код: ${P.code} | Доклад окончен.`,
+  rep:()=>`${who()} | Пост ${P.post} | Состав: ${P.crew} | ${P.cnt*10} минут | Код: ${P.code} | Доклад окончен.`,
   off:()=>`${who()} | Пост ${P.post} сдал | Код: ${P.code} | Доклад окончен.`,
 };
 function siren(sec=4){
@@ -485,28 +485,27 @@ function renderPost(){
     <label>Фамилия<input id="pfam" value="${esc(P.fam)}" placeholder="Иванов" autocomplete="off"></label></div>
     <div class="meta">Срок на посту</div><div class="seg" id="pdur">${[30,60,90,120].map(m=>`<button type="button" data-dur="${m}" aria-pressed="${P.dur===m}">${m} мин${m===90?'':''}</button>`).join('')}</div>
     <div class="meta" style="margin-top:12px">Состав</div><div class="seg" id="pcrew">${[1,2,3,4].map(n=>`<button type="button" data-crew="${n}" aria-pressed="${P.crew===n}">${n}</button>`).join('')}</div>
-    <div class="meta" style="margin-top:12px">Код</div><div class="seg">${['0','1','2','3'].map(c=>`<button type="button" data-code="${c}" aria-pressed="${P.code===c}">Код ${c}</button>`).join('')}</div>
+    <div class="meta" style="margin-top:12px">Код</div><div class="seg">${['1','2','3'].map(c=>`<button type="button" data-code="${c}" aria-pressed="${P.code===c}">Код ${c}</button>`).join('')}</div>
     
     <div class="erow"><button class="btn" type="button" data-pstart="1">Заступить на пост</button><button class="btn ghost" type="button" data-ptest="1">Проверить звук</button></div>`;return}
-  const now=Date.now(),toEnd=P.end-now,hasNext=P.next<P.end;
+  const now=Date.now(),toEnd=P.end-now,hasNext=true;
   box.innerHTML=`<h2>На посту: ${esc(P.post)}</h2><p class="meta">Состав ${P.crew} · заступил в ${new Date(P.start).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})} · до ${new Date(P.end).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</p>
   <div class="rep"><code>${esc(PTXT.on())}</code><button class="btn ghost" type="button" data-copyt="on">Копировать</button></div>
-  <div class="clock"><div class="${P.due?'due':''}"><b id="cnext">${P.due?'ДОКЛАД':hasNext?mmss(P.next-now):'—'}</b><span>${hasNext||P.due?'до следующего доклада':'докладов больше нет, дальше — сдача поста'}</span></div><div><b id="cend">${mmss(toEnd)}</b><span>до конца смены на посту</span></div></div>
+  <div class="clock"><div class="${P.due?'due':''}"><b id="cnext">${P.due?'ДОКЛАД':mmss(P.next-now)}</b><span>до доклада «${P.cnt*10} минут» (${P.cnt} из ${P.dur/10})</span></div><div><b id="cend">${mmss(toEnd)}</b><span>до сдачи поста</span></div></div>
   ${P.due||hasNext?`<div class="rep"><code>${esc(PTXT.rep())}</code><button class="btn" type="button" data-done="1"${P.due?'':' disabled'}>Доложил</button><button class="btn ghost" type="button" data-copyt="rep"${P.due?'':' disabled'}>Копировать</button></div>`:''}
   <div class="erow"><button class="btn ghost" type="button" data-pstop="1">Сняться с поста досрочно</button></div><span id="pcp" class="meta"></span>`;
 }
 function renderEnded(){
-  $('#post').innerHTML=`<h2>Пост ${esc(P.post)} сдан</h2><p class="meta">Смена на посту окончена. Доложи в рацию о сдаче поста.</p>
+  $('#post').innerHTML=`<h2>Сдача поста ${esc(P.post)}</h2><p class="meta">Смена на посту окончена. Доложи в рацию о сдаче поста.</p>
   <div class="rep"><code>${esc(PTXT.off())}</code><button class="btn" type="button" data-copyt="off">Копировать</button></div>
   <div class="erow"><button class="btn ghost" type="button" data-pnew="1">Новый пост</button></div><span id="pcp" class="meta"></span>`;
 }
 function showAlarm(t,s){let a=$('#alarm');if(!a){a=document.createElement('div');a.id='alarm';a.className='alarm';a.setAttribute('role','alertdialog');document.body.appendChild(a)}a.innerHTML=`<div><b>${esc(t)}</b><p>${esc(s)}</p><button class="btn" type="button" style="background:#fff;color:#a0000a" id="aok">Понял</button></div>`;$('#aok').onclick=()=>a.remove();$('#aok').focus()}
 function postTick(){
   if(!P.run)return;const now=Date.now();
-  if(now>=P.end){P.run=false;P.ended=true;P.due=false;clearInterval(pTick);keepAwake(false);$('#alarm')?.remove();siren(5);showAlarm('СМЕНА НА ПОСТУ ОКОНЧЕНА','Доложи о сдаче поста: '+PTXT.off());renderPost();return}
-  if(!P.due&&P.next<P.end&&now>=P.next){P.due=true;siren(4);showAlarm('ДОКЛАД!',PTXT.rep());renderPost();P.last=now}
+  if(!P.due&&now>=P.next){P.due=true;siren(4);showAlarm('ДОКЛАД!',PTXT.rep());renderPost();P.last=now}
   else if(P.due&&now-P.last>=60000){siren(2);P.last=now}
-  const n=$('#cnext'),e=$('#cend');if(n&&!P.due&&P.next<P.end)n.textContent=mmss(P.next-now);if(e)e.textContent=mmss(P.end-now);
+  const n=$('#cnext'),e=$('#cend');if(n&&!P.due)n.textContent=mmss(P.next-now);if(e)e.textContent=mmss(P.end-now);
 }
 $('#post').addEventListener('change',e=>{if(e.target.id==='ppost')P.post=e.target.value;if(e.target.id==='prank'){P.rank=e.target.value;saveMe()}const pv=$('#pprev');if(pv)pv.textContent=PTXT.on()});
 $('#post').addEventListener('input',e=>{if(e.target.id==='pfam'){P.fam=e.target.value.trim().slice(0,30);saveMe()}});
@@ -515,8 +514,8 @@ $('#post').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.crew){P.crew=+b.dataset.crew;renderPost()}
   else if(b.dataset.code){P.code=b.dataset.code;renderPost()}
   else if(b.dataset.ptest)siren(2);
-  else if(b.dataset.pstart){siren(.3);const now=Date.now();Object.assign(P,{run:true,ended:false,start:now,end:now+P.dur*60000,next:now+STEP,due:false,cnt:1});keepAwake(true);clearInterval(pTick);pTick=setInterval(postTick,1000);renderPost();copyTxt(PTXT.on())}
-  else if(b.dataset.done){if(!P.due)return;copyTxt(PTXT.rep());P.cnt++;P.due=false;P.next=P.start+P.cnt*STEP;$('#alarm')?.remove();renderPost()}
+  else if(b.dataset.pstart){siren(.3);const now=Date.now();Object.assign(P,{run:true,ended:false,start:now,end:now+(P.dur/10)*STEP,next:now+STEP,due:false,cnt:1});keepAwake(true);clearInterval(pTick);pTick=setInterval(postTick,1000);renderPost();copyTxt(PTXT.on())}
+  else if(b.dataset.done){if(!P.due)return;copyTxt(PTXT.rep());$('#alarm')?.remove();if(P.cnt>=P.dur/10){P.run=false;P.ended=true;P.due=false;clearInterval(pTick);keepAwake(false);renderPost();return}P.cnt++;P.due=false;P.next=P.start+P.cnt*STEP;$('#alarm')?.remove();renderPost()}
   else if(b.dataset.pstop){P.run=false;P.ended=true;P.due=false;clearInterval(pTick);keepAwake(false);$('#alarm')?.remove();renderPost()}
   else if(b.dataset.pnew){P.ended=false;renderPost()}
   else if(b.dataset.copyt)copyTxt(PTXT[b.dataset.copyt]());
