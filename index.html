@@ -827,14 +827,16 @@ fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.
 
 /* Увдшка — ИИ-помощник */
 const M={hist:[],busy:false,opened:false};
-const TS_KEY='0x4AAAAAAGhmOh9B248_tl5i';let tsId=null,tsWait=null;
-function tsLoad(){if(window.turnstile||document.getElementById('tsjs'))return;const sc=document.createElement('script');sc.id='tsjs';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;document.head.appendChild(sc)}
+const TS_KEY='0x4AAAAAAGhmOh9B248_tl5i';let tsId=null,tsCur='',tsWaiters=[];
+const tsOn=()=>location.hostname==='muradkuliev.github.io';
+function tsGot(t){tsCur=t||'';if(tsCur){const w=tsWaiters;tsWaiters=[];w.forEach(f=>f(tsCur))}}
+function tsInit(){if(!tsOn()||tsId!==null||!window.turnstile)return;try{tsId=turnstile.render('#mts',{sitekey:TS_KEY,callback:tsGot,'expired-callback':()=>{tsCur='';try{turnstile.reset(tsId)}catch(e){}},'error-callback':()=>{tsCur=''}})}catch(e){}}
+function tsLoad(){if(!tsOn())return;if(window.turnstile){tsInit();return}if(document.getElementById('tsjs'))return;window.onTsLoad=tsInit;const sc=document.createElement('script');sc.id='tsjs';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTsLoad';sc.async=true;document.head.appendChild(sc)}
 async function tsToken(){
-  if(location.hostname!=='muradkuliev.github.io')return '';
-  tsLoad();for(let i=0;i<50&&!window.turnstile;i++)await new Promise(r=>setTimeout(r,100));
-  if(!window.turnstile)return '';
-  return new Promise(res=>{const done=t=>{clearTimeout(to);tsWait=null;res(t||'')};const to=setTimeout(()=>done(''),9000);tsWait=done;
-    try{if(tsId===null){tsId=turnstile.render('#mts',{sitekey:TS_KEY,execution:'execute',callback:t=>tsWait&&tsWait(t),'error-callback':()=>tsWait&&tsWait(''),'expired-callback':()=>{}})}else turnstile.reset(tsId);turnstile.execute(tsId)}catch(e){done('')}})}
+  if(!tsOn())return '';tsLoad();
+  const t=tsCur||await new Promise(res=>{const to=setTimeout(()=>res(''),10000);tsWaiters.push(v=>{clearTimeout(to);res(v)})});
+  tsCur='';try{tsId!==null&&turnstile.reset(tsId)}catch(e){}
+  return t}
 const MSUG=['Меня назвали мусором, что делать?','Где в уставе про головной убор?','Человек ходит в маске','Можно ли обыскать машину?','Права задержанного'];
 function mAdd(cls,html){const d=document.createElement('div');d.className='mm '+cls;d.innerHTML=html;$('#mlog').appendChild(d);$('#mlog').scrollTop=1e9;return d}
 function mOpen(){tsLoad();const p=$('#ment');p.classList.remove('m-out');p.hidden=false;void p.offsetWidth;p.classList.add('m-in');$('#mentBtn').hidden=true;
@@ -845,7 +847,7 @@ function mRows(rows){if(!rows||!rows.length)return'';return`<table class="mt"><t
 async function mAsk(q){
   q=q.trim();if(!q||M.busy)return;M.busy=true;$('#msend').disabled=true;
   mAdd('u',esc(q));const t=mAdd('b','<span class="mtyping" aria-label="Увдшка печатает"><i></i><i></i><i></i></span>');
-  try{const ts=await tsToken();const j=await api('/api/ment',{q,hist:M.hist.slice(-4),ts});
+  try{let j;try{j=await api('/api/ment',{q,hist:M.hist.slice(-4),ts:await tsToken()})}catch(e1){if(!/не бот/.test(e1.message))throw e1;j=await api('/api/ment',{q,hist:M.hist.slice(-4),ts:await tsToken()})}
     t.innerHTML=esc(j.text)+mRows(j.rows);M.hist.push({role:'user',text:q},{role:'bot',text:j.text})}
   catch(e){t.classList.add('err');t.textContent=e.message||'Увдшка сейчас не на связи.'}
   M.busy=false;$('#msend').disabled=false;$('#mlog').scrollTop=1e9;$('#mq').focus()}
