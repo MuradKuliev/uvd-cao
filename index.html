@@ -276,6 +276,11 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .eol{margin:0;padding-left:20px;font-size:14px}.eol li{margin:2px 0}.eol.good{color:#2fbf6f;font-weight:600}.eol.bad{color:#e5484d}
 @media(max-width:560px){.erow2{grid-template-columns:1fr;gap:2px}}
 @media(max-width:760px){#instr .tbl thead{display:none}#instr .tbl,#instr .tbl tbody,#instr .tbl tr,#instr .tbl td{display:block;width:100%}#instr .tbl tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}#instr .tbl td{border:0;padding:3px 0}#instr .tbl td:first-child{color:var(--mute);font-size:13px}#instr .tbl td:last-child::before{content:'Выдал: ';color:var(--mute)}}
+.ans{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.45}
+.gbtn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.gb{font:inherit;font-weight:700;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;background:none;border:1px solid var(--line);color:var(--ink)}
+.gb.ok[aria-pressed="true"]{background:rgba(31,157,85,.18);border-color:#2fbf6f;color:#2fbf6f}.gb.no[aria-pressed="true"]{background:rgba(214,40,47,.16);border-color:#e5484d;color:#e5484d}
+.err1.gr.is-ok{border-color:rgba(47,191,111,.55)}.err1.gr.is-bad{border-color:rgba(229,72,77,.55)}.gres{margin-top:8px}
+.gsum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.gsum>span{flex:1 1 220px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin:14px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}.kpi i{font-style:normal;font-size:13px;color:var(--mute)}
 .kpi.g b{color:#1f9d55}.kpi.r b{color:var(--red)}
@@ -515,7 +520,7 @@ $('#dep').addEventListener('click',e=>{const b=e.target.closest('[data-exam]');i
 window.addEventListener('beforeunload',e=>{if(E.st==='run'){e.preventDefault();e.returnValue=''}});
 
 /* кабинет инструктора */
-const I={pass:'',dept:'',name:'',tests:[],code:null,res:null,err:'',busy:false,by:''};
+const I={pass:'',dept:'',name:'',tests:[],code:null,res:null,err:'',busy:false,by:'',marks:{},editing:{}};
 function renderInstr(){
   const box=$('#instr');
   if(!I.dept){box.innerHTML=`<h2>Кабинет инструктора</h2><p class="meta">Вход по паролю отдела. Здесь выдаются одноразовые коды на экзамен и видны результаты курсантов. Пароль не сохраняется: после закрытия вкладки нужно войти снова.</p>
@@ -529,19 +534,34 @@ function renderInstr(){
   <div class="msg err" role="alert">${esc(I.err)}</div></div>
   <div class="box"><h3 style="display:flex;justify-content:space-between;gap:10px;align-items:center">Результаты <button class="btn ghost" type="button" data-load="1">Обновить</button></h3>
   ${res===null?'<p class="meta">Загрузка…</p>':res.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${res.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%${r.late?' · опоздал':''}${r.leaves?`<br><span class="bad">Покидал экзамен: ${r.leaves} раз(а)</span>`:''}<br><span class="meta">${Math.floor(r.dur/60)} мин ${r.dur%60} с</span>
-  ${r.texts&&r.texts.length?`<details class="ta"><summary>Развёрнутые ответы (${r.texts.length})</summary>${r.texts.map(t=>`<p><b>${esc(t.q)}</b>\n${esc(t.a||'— нет ответа —')}</p>`).join('')}</details>`:''}
+  ${r.texts&&r.texts.length?gradeHTML(r):''}
   ${r.wrong&&r.wrong.length?`<details class="ta"><summary>Ошибки (${r.wrong.length})</summary><div class="errs">${r.wrong.map((w,i)=>errHTML(w,i)).join('')}</div></details>`:''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Пока никто не сдавал. Результаты хранятся 60 дней.</p>'}</div>`;
 }
+function gradeHTML(r){
+  const m=I.marks[r.id]||(I.marks[r.id]=r.texts.map(t=>t.ok===true?true:t.ok===false?false:null));
+  const edit=!r.graded||I.editing[r.id];
+  const auto=r.autoScore??r.score,autoMax=r.autoMax??r.max,done=m.every(x=>x!==null);
+  const sc=auto+m.filter(x=>x===true).length,mx=autoMax+m.length,pc=mx?Math.round(sc/mx*1000)/10:0;
+  return`<details class="ta"${r.graded?'':' open'}><summary>Развёрнутые ответы (${r.texts.length})${r.graded?' · проверено':' · нужно проверить'}</summary><div class="errs">${r.texts.map((t,i)=>`<div class="err1 gr ${m[i]===true?'is-ok':m[i]===false?'is-bad':''}"><div class="eq">${i+1}. ${esc(t.q)}</div><div class="ans">${t.a?esc(t.a):'<span class="ech none">— нет ответа —</span>'}</div>
+   ${edit?`<div class="gbtn"><button type="button" class="gb ok" data-gid="${esc(r.id)}" data-gi="${i}" data-gv="1" aria-pressed="${m[i]===true}">✓ Верно</button><button type="button" class="gb no" data-gid="${esc(r.id)}" data-gi="${i}" data-gv="0" aria-pressed="${m[i]===false}">✗ Неверно</button></div>`:`<div class="gres">${m[i]?'<span class="ech good">✓ Засчитано</span>':'<span class="ech bad" style="text-decoration:none">✗ Не засчитано</span>'}</div>`}</div>`).join('')}</div>
+   <div class="gsum">${edit?`<span>Итог после проверки: <b>${done?`${sc}/${mx} · ${pc}%`:'отметь все ответы'}</b>${done?` — <b class="${r.late||pc<(r.need||80)?'bad':'ok'}">${r.late||pc<(r.need||80)?'НЕ СДАЛ':'СДАЛ'}</b>`:''}</span><button class="btn" type="button" data-gsave="${esc(r.id)}"${done&&!I.busy?'':' disabled'}>Сохранить проверку</button>${r.graded?`<button class="btn ghost" type="button" data-gcancel="${esc(r.id)}">Отмена</button>`:''}`:`<span class="meta">Проверил${r.graded.by?' '+esc(r.graded.by):''} · ${new Date(r.graded.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><button class="btn ghost" type="button" data-gedit="${esc(r.id)}">Изменить</button>`}</div></details>`}
 function errHTML(w,i){if(typeof w==='string')return`<div class="err1"><div class="eq">${i+1}. ${esc(w)}</div></div>`;
   const lst=(arr,cls)=>arr.length?(w.t==='order'?`<ol class="eol ${cls}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:arr.map(x=>`<span class="ech ${cls==='bad'&&(w.right||[]).includes(x)?'part':cls}">${esc(x)}</span>`).join('')):'<span class="ech none">— не ответил —</span>';
   return`<div class="err1"><div class="eq">${i+1}. ${esc(w.q)}</div><div class="erow2"><span class="elab">Выбрал курсант</span><div>${lst(w.got||[],'bad')}</div></div><div class="erow2"><span class="elab">Правильный ответ</span><div>${lst(w.right||[],'good')}</div></div></div>`}
+function keepOpen(fn){const open=[...document.querySelectorAll('#instr details')].map(d=>d.open),y=scrollY;fn();document.querySelectorAll('#instr details').forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]});scrollTo(0,y)}
 async function loadRes(){I.res=null;renderInstr();try{I.res=(await api('/api/results',{pass:I.pass})).results}catch(e){I.err=e.message;I.res=[]}renderInstr()}
 $('#instr').addEventListener('submit',async e=>{if(e.target.id!=='ilogin')return;e.preventDefault();I.busy=true;I.err='';const p=$('#ipass').value;renderInstr();
   try{const j=await api('/api/login',{pass:p});Object.assign(I,{pass:p,dept:j.dept,name:j.name,tests:j.tests,busy:false});loadRes()}catch(err){I.err=err.message;I.busy=false;renderInstr()}});
 $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.out){Object.assign(I,{pass:'',dept:'',code:null,res:null,err:''});renderInstr()}
+  if(b.dataset.out){Object.assign(I,{pass:'',dept:'',code:null,res:null,err:'',marks:{},editing:{}});renderInstr()}
   else if(b.dataset.gen){I.by=$('#iby').value.trim();const test=$('#itest').value;I.busy=true;I.err='';renderInstr();try{I.code=await api('/api/code',{pass:I.pass,test,by:I.by})}catch(err){I.err=err.message}I.busy=false;renderInstr();const sel=$('#itest');if(sel)sel.value=test}
-  else if(b.dataset.load)loadRes();
+  else if(b.dataset.load){I.marks={};I.editing={};loadRes()}
+  else if(b.dataset.gid){const m=I.marks[b.dataset.gid];m[+b.dataset.gi]=b.dataset.gv==='1';keepOpen(()=>renderInstr())}
+  else if(b.dataset.gedit){I.editing[b.dataset.gedit]=true;keepOpen(()=>renderInstr())}
+  else if(b.dataset.gcancel){const id=b.dataset.gcancel;delete I.editing[id];delete I.marks[id];keepOpen(()=>renderInstr())}
+  else if(b.dataset.gsave){const id=b.dataset.gsave,by=($('#iby')&&$('#iby').value.trim())||I.by;I.busy=true;I.err='';
+    try{const r=await api('/api/grade',{pass:I.pass,id,marks:I.marks[id],by});const i=I.res.findIndex(x=>x.id===id);if(i>=0)I.res[i]=r;delete I.editing[id];delete I.marks[id]}catch(err){I.err=err.message}
+    I.busy=false;keepOpen(()=>renderInstr())}
   else if(b.dataset.cc){navigator.clipboard?.writeText(I.code.code).then(()=>$('#ccd').textContent='Скопировано').catch(()=>{})}
 });
 
