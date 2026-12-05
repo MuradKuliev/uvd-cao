@@ -44,7 +44,7 @@ button,input,select{font:inherit}
 mark{background:var(--hi);color:inherit;border-radius:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* УВДшка — ИИ-помощник */
+/* Увдшка — ИИ-помощник */
 #mentBtn{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;background:var(--blue);color:#fff;border-radius:40px;padding:8px 18px 8px 8px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(10,30,80,.45);transition:transform .15s}
 #mentBtn:hover{transform:translateY(-2px)}#mentBtn img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
 body.exam-on #mentBtn,body.exam-on #ment{display:none!important}
@@ -366,12 +366,12 @@ footer a{color:#fff}
 </style>
 <footer><div class="stripe"></div><div class="wrap"><span>Центр УВД по ЦАО ГУ МВД АФО</span><span>Разработал <b>Бакинец</b> для УВД</span><span>Кодексы: <a href="https://forum.rmrp.ru/threads/ugolovnyj-kodeks-rossijskoj-federacii.58209/">УК</a> · <a href="https://forum.rmrp.ru/threads/kodeks-ob-administrativnyx-pravonarushenijax-rossijskoj-federacii.58229/">КоАП</a> · <a href="https://forum.rmrp.ru/threads/processualnyj-kodeks-rossijskoj-federacii.58424/">ПК</a></span></div></footer>
 
-<button id="mentBtn" type="button" aria-haspopup="dialog" aria-controls="ment" aria-label="Открыть ИИ-помощника «УВДшка»"><img src="logo.webp" alt="">УВДшка</button>
-<section id="ment" role="dialog" aria-label="УВДшка — ИИ-помощник по законке" hidden>
-  <div class="mh"><img src="logo.webp" alt=""><div><b>УВДшка</b><span>ИИ-помощник по законке</span></div><button type="button" id="mclose" aria-label="Закрыть">×</button></div>
+<button id="mentBtn" type="button" aria-haspopup="dialog" aria-controls="ment" aria-label="Открыть ИИ-помощника «Увдшка»"><img src="logo.webp" alt="">Увдшка</button>
+<section id="ment" role="dialog" aria-label="Увдшка — ИИ-помощник по законке" hidden>
+  <div class="mh"><img src="logo.webp" alt=""><div><b>Увдшка</b><span>ИИ-помощник по законке</span></div><button type="button" id="mclose" aria-label="Закрыть">×</button></div>
   <div id="mlog" aria-live="polite"></div>
-  <form class="mf" id="mform"><textarea id="mq" rows="1" placeholder="Спроси про статью, устав, задержание…" aria-label="Вопрос УВДшке" maxlength="500"></textarea><button type="submit" id="msend" aria-label="Отправить">➤</button></form>
-  <div class="mnote">УВДшка может ошибаться — сверяйся с текстом статьи.</div>
+  <form class="mf" id="mform"><textarea id="mq" rows="1" placeholder="Спроси про статью, устав, задержание…" aria-label="Вопрос Увдшке" maxlength="500"></textarea><button type="submit" id="msend" aria-label="Отправить">➤</button></form>
+  <div class="mnote">Увдшка может ошибаться — сверяйся с текстом статьи.</div>
 </section>
 <script>
 {
@@ -825,21 +825,21 @@ window.addEventListener('hashchange',route);
 route();
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.querySelectorAll('#results,#dbody').forEach(b=>b.innerHTML='<div class="empty">Не удалось загрузить документы. Обнови страницу.</div>')});
 
-/* УВДшка — ИИ-помощник */
+/* Увдшка — ИИ-помощник */
 const M={hist:[],busy:false,opened:false};
 const MSUG=['Меня назвали мусором, что делать?','Где в уставе про головной убор?','Человек ходит в маске','Можно ли обыскать машину?','Права задержанного'];
 function mAdd(cls,html){const d=document.createElement('div');d.className='mm '+cls;d.innerHTML=html;$('#mlog').appendChild(d);$('#mlog').scrollTop=1e9;return d}
 function mOpen(){const p=$('#ment');p.classList.remove('m-out');p.hidden=false;void p.offsetWidth;p.classList.add('m-in');$('#mentBtn').hidden=true;
-  if(!M.opened){M.opened=true;mAdd('b','Здравия желаю, товарищ! Я — <b>УВДшка</b>, помощник по уставу, УК, КоАП и ПК. Опиши ситуацию простыми словами — подскажу статьи и наказание.<div class="msug" style="margin-top:10px">'+MSUG.map(t=>`<button type="button" data-ms="${esc(t)}">${esc(t)}</button>`).join('')+'</div>')}
+  if(!M.opened){M.opened=true;mAdd('b','Здравия желаю, товарищ! Я — <b>Увдшка</b>, помощник по уставу, УК, КоАП и ПК. Опиши ситуацию простыми словами — подскажу статьи и наказание.<div class="msug" style="margin-top:10px">'+MSUG.map(t=>`<button type="button" data-ms="${esc(t)}">${esc(t)}</button>`).join('')+'</div>')}
   setTimeout(()=>$('#mq').focus(),50)}
 function mClose(){const p=$('#ment'),b=$('#mentBtn');p.classList.remove('m-in');p.classList.add('m-out');const done=()=>{p.hidden=true;p.classList.remove('m-out');b.hidden=false;b.classList.remove('m-pop');void b.offsetWidth;b.classList.add('m-pop');b.focus()};matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,230)}
 function mRows(rows){if(!rows||!rows.length)return'';return`<table class="mt"><thead><tr><th>Статья</th><th>Что означает</th><th>Наказание</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button type="button" data-mk="${esc(r.k)}" data-mn="${esc(r.n)}" title="Открыть текст">${esc(r.ref)}</button></td><td>${esc(r.mean)}</td><td class="pun">${esc(r.pun)}</td></tr>`).join('')}</tbody></table>`}
 async function mAsk(q){
   q=q.trim();if(!q||M.busy)return;M.busy=true;$('#msend').disabled=true;
-  mAdd('u',esc(q));const t=mAdd('b','<span class="mtyping" aria-label="УВДшка печатает"><i></i><i></i><i></i></span>');
+  mAdd('u',esc(q));const t=mAdd('b','<span class="mtyping" aria-label="Увдшка печатает"><i></i><i></i><i></i></span>');
   try{const j=await api('/api/ment',{q,hist:M.hist.slice(-4)});
     t.innerHTML=esc(j.text)+mRows(j.rows);M.hist.push({role:'user',text:q},{role:'bot',text:j.text})}
-  catch(e){t.classList.add('err');t.textContent=e.message||'УВДшка сейчас не на связи.'}
+  catch(e){t.classList.add('err');t.textContent=e.message||'Увдшка сейчас не на связи.'}
   M.busy=false;$('#msend').disabled=false;$('#mlog').scrollTop=1e9;$('#mq').focus()}
 $('#mentBtn').addEventListener('click',mOpen);$('#mclose').addEventListener('click',mClose);
 $('#ment').addEventListener('keydown',e=>{if(e.key==='Escape')mClose()});
