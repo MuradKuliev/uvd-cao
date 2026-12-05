@@ -44,12 +44,21 @@ button,input,select{font:inherit}
 mark{background:var(--hi);color:inherit;border-radius:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Мент — ИИ-помощник */
+/* УВДшка — ИИ-помощник */
 #mentBtn{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;background:var(--blue);color:#fff;border-radius:40px;padding:8px 18px 8px 8px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(10,30,80,.45);transition:transform .15s}
 #mentBtn:hover{transform:translateY(-2px)}#mentBtn img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
 body.exam-on #mentBtn,body.exam-on #ment{display:none!important}
 #ment{position:fixed;right:22px;bottom:22px;z-index:61;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100dvh - 44px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden}
 #ment[hidden]{display:none}
+#ment{transform-origin:calc(100% - 50px) calc(100% - 28px)}
+#ment.m-in{animation:mIn .42s cubic-bezier(.2,1.25,.35,1) both}
+#ment.m-out{animation:mOut .24s cubic-bezier(.4,0,.8,.3) both}
+#ment.m-in #mlog,#ment.m-in .mf{animation:mFade .35s .12s both}
+@keyframes mIn{0%{opacity:0;transform:scale(.12);border-radius:40px;filter:blur(6px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes mOut{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.12);border-radius:40px;filter:blur(4px)}}
+@keyframes mFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#mentBtn.m-pop{animation:mPop .3s cubic-bezier(.2,1.4,.4,1) both}@keyframes mPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#ment.m-in,#ment.m-out,#ment.m-in #mlog,#ment.m-in .mf,#mentBtn.m-pop{animation:none}}
 .mh{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(180deg,#1e60c4,#1550a8);color:#fff;position:relative}
 .mh:after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#fff 0 33.3%,#1550a8 33.3% 66.6%,#d6282f 66.6%)}
 .mh img{width:42px;height:42px;background:#fff;border-radius:50%;padding:4px;object-fit:contain}.mh b{display:block;font-size:18px}.mh span{font-size:13px;opacity:.85}
@@ -357,12 +366,12 @@ footer a{color:#fff}
 </style>
 <footer><div class="stripe"></div><div class="wrap"><span>Центр УВД по ЦАО ГУ МВД АФО</span><span>Разработал <b>Бакинец</b> для УВД</span><span>Кодексы: <a href="https://forum.rmrp.ru/threads/ugolovnyj-kodeks-rossijskoj-federacii.58209/">УК</a> · <a href="https://forum.rmrp.ru/threads/kodeks-ob-administrativnyx-pravonarushenijax-rossijskoj-federacii.58229/">КоАП</a> · <a href="https://forum.rmrp.ru/threads/processualnyj-kodeks-rossijskoj-federacii.58424/">ПК</a></span></div></footer>
 
-<button id="mentBtn" type="button" aria-haspopup="dialog" aria-controls="ment" aria-label="Открыть ИИ-помощника «Мент»"><img src="logo.webp" alt="">Мент</button>
-<section id="ment" role="dialog" aria-label="Мент — ИИ-помощник по законке" hidden>
-  <div class="mh"><img src="logo.webp" alt=""><div><b>Мент</b><span>ИИ-помощник по законке</span></div><button type="button" id="mclose" aria-label="Закрыть">×</button></div>
+<button id="mentBtn" type="button" aria-haspopup="dialog" aria-controls="ment" aria-label="Открыть ИИ-помощника «УВДшка»"><img src="logo.webp" alt="">УВДшка</button>
+<section id="ment" role="dialog" aria-label="УВДшка — ИИ-помощник по законке" hidden>
+  <div class="mh"><img src="logo.webp" alt=""><div><b>УВДшка</b><span>ИИ-помощник по законке</span></div><button type="button" id="mclose" aria-label="Закрыть">×</button></div>
   <div id="mlog" aria-live="polite"></div>
-  <form class="mf" id="mform"><textarea id="mq" rows="1" placeholder="Спроси про статью, устав, задержание…" aria-label="Вопрос Менту" maxlength="500"></textarea><button type="submit" id="msend" aria-label="Отправить">➤</button></form>
-  <div class="mnote">Мент может ошибаться — сверяйся с текстом статьи.</div>
+  <form class="mf" id="mform"><textarea id="mq" rows="1" placeholder="Спроси про статью, устав, задержание…" aria-label="Вопрос УВДшке" maxlength="500"></textarea><button type="submit" id="msend" aria-label="Отправить">➤</button></form>
+  <div class="mnote">УВДшка может ошибаться — сверяйся с текстом статьи.</div>
 </section>
 <script>
 {
@@ -816,21 +825,21 @@ window.addEventListener('hashchange',route);
 route();
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.querySelectorAll('#results,#dbody').forEach(b=>b.innerHTML='<div class="empty">Не удалось загрузить документы. Обнови страницу.</div>')});
 
-/* Мент — ИИ-помощник */
+/* УВДшка — ИИ-помощник */
 const M={hist:[],busy:false,opened:false};
 const MSUG=['Меня назвали мусором, что делать?','Где в уставе про головной убор?','Человек ходит в маске','Можно ли обыскать машину?','Права задержанного'];
 function mAdd(cls,html){const d=document.createElement('div');d.className='mm '+cls;d.innerHTML=html;$('#mlog').appendChild(d);$('#mlog').scrollTop=1e9;return d}
-function mOpen(){const p=$('#ment');p.hidden=false;$('#mentBtn').hidden=true;
-  if(!M.opened){M.opened=true;mAdd('b','Здравия желаю, товарищ! Я — <b>Мент</b>, помощник по уставу, УК, КоАП и ПК. Опиши ситуацию простыми словами — подскажу статьи и наказание.<div class="msug" style="margin-top:10px">'+MSUG.map(t=>`<button type="button" data-ms="${esc(t)}">${esc(t)}</button>`).join('')+'</div>')}
+function mOpen(){const p=$('#ment');p.classList.remove('m-out');p.hidden=false;void p.offsetWidth;p.classList.add('m-in');$('#mentBtn').hidden=true;
+  if(!M.opened){M.opened=true;mAdd('b','Здравия желаю, товарищ! Я — <b>УВДшка</b>, помощник по уставу, УК, КоАП и ПК. Опиши ситуацию простыми словами — подскажу статьи и наказание.<div class="msug" style="margin-top:10px">'+MSUG.map(t=>`<button type="button" data-ms="${esc(t)}">${esc(t)}</button>`).join('')+'</div>')}
   setTimeout(()=>$('#mq').focus(),50)}
-function mClose(){$('#ment').hidden=true;$('#mentBtn').hidden=false;$('#mentBtn').focus()}
+function mClose(){const p=$('#ment'),b=$('#mentBtn');p.classList.remove('m-in');p.classList.add('m-out');const done=()=>{p.hidden=true;p.classList.remove('m-out');b.hidden=false;b.classList.remove('m-pop');void b.offsetWidth;b.classList.add('m-pop');b.focus()};matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,230)}
 function mRows(rows){if(!rows||!rows.length)return'';return`<table class="mt"><thead><tr><th>Статья</th><th>Что означает</th><th>Наказание</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button type="button" data-mk="${esc(r.k)}" data-mn="${esc(r.n)}" title="Открыть текст">${esc(r.ref)}</button></td><td>${esc(r.mean)}</td><td class="pun">${esc(r.pun)}</td></tr>`).join('')}</tbody></table>`}
 async function mAsk(q){
   q=q.trim();if(!q||M.busy)return;M.busy=true;$('#msend').disabled=true;
-  mAdd('u',esc(q));const t=mAdd('b','<span class="mtyping" aria-label="Мент печатает"><i></i><i></i><i></i></span>');
+  mAdd('u',esc(q));const t=mAdd('b','<span class="mtyping" aria-label="УВДшка печатает"><i></i><i></i><i></i></span>');
   try{const j=await api('/api/ment',{q,hist:M.hist.slice(-4)});
     t.innerHTML=esc(j.text)+mRows(j.rows);M.hist.push({role:'user',text:q},{role:'bot',text:j.text})}
-  catch(e){t.classList.add('err');t.textContent=e.message||'Мент сейчас не на связи.'}
+  catch(e){t.classList.add('err');t.textContent=e.message||'УВДшка сейчас не на связи.'}
   M.busy=false;$('#msend').disabled=false;$('#mlog').scrollTop=1e9;$('#mq').focus()}
 $('#mentBtn').addEventListener('click',mOpen);$('#mclose').addEventListener('click',mClose);
 $('#ment').addEventListener('keydown',e=>{if(e.key==='Escape')mClose()});
