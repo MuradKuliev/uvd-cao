@@ -371,7 +371,7 @@ footer a{color:#fff}
   <div class="mh"><img src="logo.webp" alt=""><div><b>Увдшка</b><span>ИИ-помощник по законке</span></div><button type="button" id="mclose" aria-label="Закрыть">×</button></div>
   <div id="mlog" aria-live="polite"></div>
   <form class="mf" id="mform"><textarea id="mq" rows="1" placeholder="Спроси про статью, устав, задержание…" aria-label="Вопрос Увдшке" maxlength="500"></textarea><button type="submit" id="msend" aria-label="Отправить">➤</button></form>
-  <div class="mnote">Увдшка может ошибаться — сверяйся с текстом статьи.</div>
+  <div id="mts" style="position:absolute;width:0;height:0;overflow:hidden"></div><div class="mnote">Увдшка может ошибаться — сверяйся с текстом статьи.</div>
 </section>
 <script>
 {
@@ -827,9 +827,17 @@ fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.
 
 /* Увдшка — ИИ-помощник */
 const M={hist:[],busy:false,opened:false};
+const TS_KEY='0x4AAAAAAGhmOh9B248_tl5i';let tsId=null,tsWait=null;
+function tsLoad(){if(window.turnstile||document.getElementById('tsjs'))return;const sc=document.createElement('script');sc.id='tsjs';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;document.head.appendChild(sc)}
+async function tsToken(){
+  if(location.hostname!=='muradkuliev.github.io')return '';
+  tsLoad();for(let i=0;i<50&&!window.turnstile;i++)await new Promise(r=>setTimeout(r,100));
+  if(!window.turnstile)return '';
+  return new Promise(res=>{const done=t=>{clearTimeout(to);tsWait=null;res(t||'')};const to=setTimeout(()=>done(''),9000);tsWait=done;
+    try{if(tsId===null){tsId=turnstile.render('#mts',{sitekey:TS_KEY,execution:'execute',callback:t=>tsWait&&tsWait(t),'error-callback':()=>tsWait&&tsWait(''),'expired-callback':()=>{}})}else turnstile.reset(tsId);turnstile.execute(tsId)}catch(e){done('')}})}
 const MSUG=['Меня назвали мусором, что делать?','Где в уставе про головной убор?','Человек ходит в маске','Можно ли обыскать машину?','Права задержанного'];
 function mAdd(cls,html){const d=document.createElement('div');d.className='mm '+cls;d.innerHTML=html;$('#mlog').appendChild(d);$('#mlog').scrollTop=1e9;return d}
-function mOpen(){const p=$('#ment');p.classList.remove('m-out');p.hidden=false;void p.offsetWidth;p.classList.add('m-in');$('#mentBtn').hidden=true;
+function mOpen(){tsLoad();const p=$('#ment');p.classList.remove('m-out');p.hidden=false;void p.offsetWidth;p.classList.add('m-in');$('#mentBtn').hidden=true;
   if(!M.opened){M.opened=true;mAdd('b','Здравия желаю, товарищ! Чем могу помочь?<div class="msug" style="margin-top:10px">'+MSUG.map(t=>`<button type="button" data-ms="${esc(t)}">${esc(t)}</button>`).join('')+'</div>')}
   setTimeout(()=>$('#mq').focus(),50)}
 function mClose(){const p=$('#ment'),b=$('#mentBtn');p.classList.remove('m-in');p.classList.add('m-out');const done=()=>{p.hidden=true;p.classList.remove('m-out');b.hidden=false;b.classList.remove('m-pop');void b.offsetWidth;b.classList.add('m-pop');b.focus()};matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,230)}
@@ -837,7 +845,7 @@ function mRows(rows){if(!rows||!rows.length)return'';return`<table class="mt"><t
 async function mAsk(q){
   q=q.trim();if(!q||M.busy)return;M.busy=true;$('#msend').disabled=true;
   mAdd('u',esc(q));const t=mAdd('b','<span class="mtyping" aria-label="Увдшка печатает"><i></i><i></i><i></i></span>');
-  try{const j=await api('/api/ment',{q,hist:M.hist.slice(-4)});
+  try{const ts=await tsToken();const j=await api('/api/ment',{q,hist:M.hist.slice(-4),ts});
     t.innerHTML=esc(j.text)+mRows(j.rows);M.hist.push({role:'user',text:q},{role:'bot',text:j.text})}
   catch(e){t.classList.add('err');t.textContent=e.message||'Увдшка сейчас не на связи.'}
   M.busy=false;$('#msend').disabled=false;$('#mlog').scrollTop=1e9;$('#mq').focus()}
