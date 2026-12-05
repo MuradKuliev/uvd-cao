@@ -268,6 +268,14 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .ins{padding-block:28px 56px}.ins>*{max-width:980px}.ins h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 .bigcode{font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:.08em;color:var(--blue);font-variant-numeric:tabular-nums;user-select:all}
 #cdep{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;min-height:44px;font:inherit;margin-left:6px}
+.errs{display:grid;gap:10px;margin-top:10px}.err1{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.eq{font-weight:700;margin-bottom:8px;line-height:1.35}.erow2{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:start;margin-top:6px}
+.elab{font-size:13px;color:var(--mute);padding-top:4px}.ech{display:inline-block;border-radius:8px;padding:4px 10px;margin:0 6px 6px 0;font-size:14px;line-height:1.35}
+.ech.bad{background:rgba(214,40,47,.14);color:#e5484d;border:1px solid rgba(214,40,47,.35);text-decoration:line-through;text-decoration-thickness:1px}
+.ech.good{background:rgba(31,157,85,.15);color:#2fbf6f;border:1px solid rgba(31,157,85,.4);font-weight:600}.ech.part{border:1px solid var(--line);color:var(--ink)}.ech.none{color:var(--mute);border:1px dashed var(--line)}
+.eol{margin:0;padding-left:20px;font-size:14px}.eol li{margin:2px 0}.eol.good{color:#2fbf6f;font-weight:600}.eol.bad{color:#e5484d}
+@media(max-width:560px){.erow2{grid-template-columns:1fr;gap:2px}}
+@media(max-width:760px){#instr .tbl thead{display:none}#instr .tbl,#instr .tbl tbody,#instr .tbl tr,#instr .tbl td{display:block;width:100%}#instr .tbl tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}#instr .tbl td{border:0;padding:3px 0}#instr .tbl td:first-child{color:var(--mute);font-size:13px}#instr .tbl td:last-child::before{content:'Выдал: ';color:var(--mute)}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin:14px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}.kpi i{font-style:normal;font-size:13px;color:var(--mute)}
 .kpi.g b{color:#1f9d55}.kpi.r b{color:var(--red)}
@@ -522,8 +530,11 @@ function renderInstr(){
   <div class="box"><h3 style="display:flex;justify-content:space-between;gap:10px;align-items:center">Результаты <button class="btn ghost" type="button" data-load="1">Обновить</button></h3>
   ${res===null?'<p class="meta">Загрузка…</p>':res.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${res.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%${r.late?' · опоздал':''}${r.leaves?`<br><span class="bad">Покидал экзамен: ${r.leaves} раз(а)</span>`:''}<br><span class="meta">${Math.floor(r.dur/60)} мин ${r.dur%60} с</span>
   ${r.texts&&r.texts.length?`<details class="ta"><summary>Развёрнутые ответы (${r.texts.length})</summary>${r.texts.map(t=>`<p><b>${esc(t.q)}</b>\n${esc(t.a||'— нет ответа —')}</p>`).join('')}</details>`:''}
-  ${r.wrong&&r.wrong.length?`<details class="ta"><summary>Ошибки (${r.wrong.length})</summary>${r.wrong.map(w=>`<p>${esc(w)}</p>`).join('')}</details>`:''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Пока никто не сдавал. Результаты хранятся 60 дней.</p>'}</div>`;
+  ${r.wrong&&r.wrong.length?`<details class="ta"><summary>Ошибки (${r.wrong.length})</summary><div class="errs">${r.wrong.map((w,i)=>errHTML(w,i)).join('')}</div></details>`:''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Пока никто не сдавал. Результаты хранятся 60 дней.</p>'}</div>`;
 }
+function errHTML(w,i){if(typeof w==='string')return`<div class="err1"><div class="eq">${i+1}. ${esc(w)}</div></div>`;
+  const lst=(arr,cls)=>arr.length?(w.t==='order'?`<ol class="eol ${cls}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:arr.map(x=>`<span class="ech ${cls==='bad'&&(w.right||[]).includes(x)?'part':cls}">${esc(x)}</span>`).join('')):'<span class="ech none">— не ответил —</span>';
+  return`<div class="err1"><div class="eq">${i+1}. ${esc(w.q)}</div><div class="erow2"><span class="elab">Выбрал курсант</span><div>${lst(w.got||[],'bad')}</div></div><div class="erow2"><span class="elab">Правильный ответ</span><div>${lst(w.right||[],'good')}</div></div></div>`}
 async function loadRes(){I.res=null;renderInstr();try{I.res=(await api('/api/results',{pass:I.pass})).results}catch(e){I.err=e.message;I.res=[]}renderInstr()}
 $('#instr').addEventListener('submit',async e=>{if(e.target.id!=='ilogin')return;e.preventDefault();I.busy=true;I.err='';const p=$('#ipass').value;renderInstr();
   try{const j=await api('/api/login',{pass:p});Object.assign(I,{pass:p,dept:j.dept,name:j.name,tests:j.tests,busy:false});loadRes()}catch(err){I.err=err.message;I.busy=false;renderInstr()}});
@@ -546,7 +557,7 @@ function cstats(rows){const p=rows.filter(r=>r.pass===true).length,f=rows.filter
   return{n:rows.length,p,f,w,rate:p+f?Math.round(p/(p+f)*100):0,avg:rows.length?Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length*10)/10:0,uniq:new Set(rows.map(r=>(r.name.split('|')[1]||r.name).trim())).size}}
 function delta(a,b,suf=''){if(b===undefined)return'';const d=Math.round((a-b)*10)/10;return`<i>${d>0?'▲ +':d<0?'▼ ':'= '}${d}${suf} к прошлой</i>`}
 function groupBy(rows,key){const m=new Map();for(const r of rows){const k=key(r)||'—';if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return[...m.entries()].map(([k,v])=>[k,cstats(v)]).sort((a,b)=>b[1].n-a[1].n)}
-function topWrong(rows){const m=new Map(),tot=new Map();for(const r of rows){tot.set(r.title,(tot.get(r.title)||0)+1);for(const q of r.wrong||[]){const k=r.title+'\u0000'+q;m.set(k,(m.get(k)||0)+1)}}
+function topWrong(rows){const m=new Map(),tot=new Map();for(const r of rows){tot.set(r.title,(tot.get(r.title)||0)+1);for(const q of r.wrong||[]){const k=r.title+'\u0000'+(q&&q.q||q);m.set(k,(m.get(k)||0)+1)}}
   return[...m.entries()].map(([k,n])=>{const[t,q]=k.split('\u0000');return{t,q,n,of:tot.get(t)}}).sort((a,b)=>b.n/b.of-a.n/a.of||b.n-a.n).slice(0,10)}
 function cmdReport(rows,st,a,b){const L=[`Отчёт по экзаменам${C.dep!=='all'?' — '+DEPN[C.dep]:C.who.startsWith('cmd_')?' — '+DEPN[C.who.slice(4)]:''}`,`Период: ${C.per==='week'?dm(a)+'–'+dm(b):perLabel(a,b)}`,
   `Всего попыток: ${st.n} (курсантов: ${st.uniq})`,`Сдали: ${st.p} · Не сдали: ${st.f}${st.w?` · На проверке: ${st.w}`:''}`,`Процент сдачи: ${st.rate}% · Средний балл: ${st.avg}%`,'','По экзаменам:'];
