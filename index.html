@@ -208,6 +208,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .times>span.big{justify-content:center;border-right:1px solid var(--line);background:var(--card);font-size:clamp(22px,2.4vw,28px)}
 .times>span:nth-last-child(-n+2){border-bottom:0}
 </style>
+<main id="v-lek" class="view" hidden><div class="wrap" id="lek" style="padding-block:28px 40px"></div></main>
 <main id="v-memo" class="view" hidden><div class="wrap memo">
   <h2>Памятка: задержание и арест</h2>
   <div class="mgrid">
@@ -317,6 +318,31 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .gb.ok[aria-pressed="true"]{background:rgba(31,157,85,.18);border-color:#2fbf6f;color:#2fbf6f}.gb.no[aria-pressed="true"]{background:rgba(214,40,47,.16);border-color:#e5484d;color:#e5484d}
 .err1.gr.is-ok{border-color:rgba(47,191,111,.55)}.err1.gr.is-bad{border-color:rgba(229,72,77,.55)}.gres{margin-top:8px}
 .gsum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.gsum>span{flex:1 1 220px}
+
+/* Лекции */
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:18px}
+.lcard{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;transition:transform .15s,border-color .15s;position:relative;overflow:hidden}
+.lcard:hover{transform:translateY(-3px);border-color:var(--blue)}.lcard b.tg{align-self:flex-start;background:var(--blue);color:#fff;border-radius:8px;padding:3px 10px;font-size:13px}
+.lcard strong{font-size:21px;line-height:1.2}.lcard span{color:var(--mute);font-size:15px}.lcard small{margin-top:auto;color:var(--blue);font-weight:700}
+.lv{margin-top:10px}.lvh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.lvh a{color:var(--blue);font-weight:700;text-decoration:none}.lvh b{font-size:18px}
+.lprog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}.lprog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#4f8ff0);transition:width .3s}
+.slide{background:linear-gradient(160deg,#0f2a5c,#0b1630 60%);color:#e8eef8;border-radius:22px;padding:clamp(22px,4vw,46px);min-height:min(66vh,560px);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);touch-action:pan-y}
+.slide:after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,#fff 0 33.3%,#1550a8 33.3% 66.6%,#d6282f 66.6%)}
+.slide.anim{animation:sl .35s cubic-bezier(.2,.9,.3,1)}@keyframes sl{from{opacity:0;transform:translateX(var(--dx,30px))}to{opacity:1;transform:none}}
+.slide .sk{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#8fb6ff;font-weight:800}.slide h2{font-size:clamp(26px,3.6vw,42px);line-height:1.1;margin:8px 0 6px;color:#fff}.slide .ss{color:#b8c7e6;font-size:17px;margin-bottom:18px}
+.slide .lead{font-size:clamp(17px,2vw,21px);line-height:1.5;margin-bottom:16px;color:#eaf1ff}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.scard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px}
+.scard b{display:block;font-size:17px;color:#fff;margin-bottom:4px}.scard span{font-size:15px;color:#c9d6f0;line-height:1.4}.scard i{float:right;font-style:normal;background:#fff;color:#0f2a5c;font-weight:800;border-radius:7px;padding:1px 8px;font-size:13px;margin-left:8px}
+.slist{list-style:none;display:grid;gap:9px;font-size:clamp(16px,1.8vw,19px);line-height:1.4;counter-reset:n}.slist li{padding-left:34px;position:relative}.slist li:before{content:'';position:absolute;left:6px;top:9px;width:10px;height:10px;border-radius:50%;background:#4f8ff0}
+.slist.num li{counter-increment:n}.slist.num li:before{content:counter(n);width:24px;height:24px;left:0;top:0;background:#fff;color:#0f2a5c;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;border-radius:7px}
+.ssteps{display:grid;gap:10px}.sstep{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 14px}.sstep em{font-style:normal;flex:none;width:34px;height:34px;border-radius:10px;background:#fff;color:#0f2a5c;font-weight:900;display:flex;align-items:center;justify-content:center}
+.sstep b{display:block;color:#fff;font-size:17px}.sstep span{color:#c9d6f0;font-size:15px}
+.scols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.scol{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px}.scol h3{font-size:18px;color:#fff;margin-bottom:8px}.scol ul{padding-left:18px;display:grid;gap:6px;color:#d7e2f7;font-size:15.5px;line-height:1.4}
+.srows{width:100%;border-collapse:collapse;font-size:16px}.srows td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top}.srows td:first-child{font-weight:800;color:#fff;white-space:nowrap;width:1%}
+.slide.accent{background:linear-gradient(160deg,#1550a8,#0b2b5c)}
+.slide.cover{justify-content:center}.slide.cover h2{font-size:clamp(32px,5vw,58px)}.slide.cover img{width:110px;margin-bottom:16px}
+.snav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.snav span{color:var(--mute);font-weight:700}
+.snum{position:absolute;right:22px;top:18px;color:#8fb6ff;font-weight:800;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin:14px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}.kpi i{font-style:normal;font-size:13px;color:var(--mute)}
 .kpi.g b{color:#1f9d55}.kpi.r b{color:var(--red)}
@@ -801,14 +827,19 @@ function renderDep(id){
   </div><div>
     <div class="box"><h3>Экзамены отдела</h3>${d.ex.length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p><button class="btn" type="button" data-exam="${x.k}" data-title="${esc(x.t)}">Сдать экзамен</button></div>`).join('')+'<p class="meta">Нужен одноразовый код от инструктора отдела.</p>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
     <div class="box"><h3>Важно знать</h3><ul>${d.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-  </div></div>`;
+  </div></div>${id==='akademiya'?'<div class="box" style="margin-top:18px"><h3>Лекции</h3><p class="meta">Учебные презентации для курсантов. Листай стрелками ← →, свайпом или кнопками.</p><div class="lgrid" id="aklek"><p class="meta">Загрузка…</p></div></div>':''}`;
+  if(id==='akademiya')lekCards();
+}
+async function lekCards(){
+  if(!LEK){try{LEK=await (await fetch('lectures.json')).json()}catch(e){const g=$('#aklek');if(g)g.innerHTML='<p class="meta">Не удалось загрузить лекции.</p>';return}}
+  const g=$('#aklek');if(g)g.innerHTML=LEK.map(l=>`<a class="lcard" href="#lek-${l.id}"><b class="tg">${esc(l.tag)}</b><strong>${esc(l.title)}</strong><span>${esc(l.sub)}</span><small>${l.slides.length+1} слайдов · открыть →</small></a>`).join('');
 }
 function route(){
-  let h=location.hash.slice(1)||'home';
-  const views={home:'home',zakon:'zakon',post:'post',instr:'instr',cmd:'cmd',otdely:'otdely',osb:'dep',ugro:'dep',grom:'dep',pps:'dep',orls:'dep',akademiya:'dep',ustav:'doc',uk:'doc',koap:'doc',pk:'doc',codes:'codes',memo:'memo',exam:'exam'};
+  let h=location.hash.slice(1)||'home';const lekId=h.startsWith('lek-')?h.slice(4):null;if(lekId)h='lekcii';else if(h==='lekcii'){location.replace('#akademiya');return}
+  const views={home:'home',zakon:'zakon',post:'post',instr:'instr',cmd:'cmd',otdely:'otdely',osb:'dep',ugro:'dep',grom:'dep',pps:'dep',orls:'dep',akademiya:'dep',ustav:'doc',uk:'doc',koap:'doc',pk:'doc',codes:'codes',memo:'memo',lekcii:'lek',exam:'exam'};
   if(!views[h])h='home';
   for(const v of document.querySelectorAll('.view'))v.hidden=v.id!=='v-'+views[h];
-  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(views[h]==='dep'?'otdely':views[h]==='doc'?'zakon':h));
+  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(views[h]==='dep'||views[h]==='lek'?'otdely':views[h]==='doc'?'zakon':h));
   if(views[h]==='doc')renderDoc(h);
   if(h==='otdely')renderDeps();
   if(h==='zakon'&&D)document.querySelectorAll('.zcard i[data-cnt]').forEach(i=>{i.textContent=D[i.dataset.cnt].length+' статей · открыть →'});
@@ -818,6 +849,7 @@ function route(){
   if(h==='exam'&&E.st!=='run')renderExam();
   if(h==='instr')renderInstr();
   if(h==='cmd')renderCmd();
+  if(h==='lekcii')renderLek(lekId);
   if(h==='post')renderPost();
   window.scrollTo(0,0);
 }
@@ -825,6 +857,38 @@ window.addEventListener('hashchange',route);
 route();
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.querySelectorAll('#results,#dbody').forEach(b=>b.innerHTML='<div class="empty">Не удалось загрузить документы. Обнови страницу.</div>')});
 
+
+/* Лекции */
+var LEK,LS;
+async function renderLek(id){
+  LS=LS||{id:null,i:0};const box=$('#lek');
+  if(!LEK){box.innerHTML='<p class="meta">Загрузка лекций…</p>';try{LEK=await (await fetch('lectures.json')).json()}catch(e){box.innerHTML='<div class="empty">Не удалось загрузить лекции.</div>';return}}
+  const L=id&&LEK.find(x=>x.id===id);
+  if(!L){LS.id=null;box.innerHTML=`<h2>Лекции</h2><p class="meta">Учебные презентации для сотрудников УВД. Листай стрелками ← →, свайпом или кнопками.</p><div class="lgrid">${LEK.map(l=>`<a class="lcard" href="#lek-${l.id}"><b class="tg">${esc(l.tag)}</b><strong>${esc(l.title)}</strong><span>${esc(l.sub)}</span><small>${l.slides.length+1} слайдов · открыть →</small></a>`).join('')}</div>`;return}
+  if(LS.id!==id){LS.id=id;LS.i=0}
+  drawSlide(0);
+}
+function slideHTML(L,i){
+  if(i===0)return`<div class="slide cover"><img src="logo.webp" alt=""><div class="sk">Лекция · УВД по ЦАО</div><h2>${esc(L.title)}</h2><div class="ss">${esc(L.sub)}</div></div>`;
+  const s=L.slides[i-1];let h='';
+  if(s.lead)h+=`<p class="lead">${esc(s.lead)}</p>`;
+  if(s.cards)h+=`<div class="scards">${s.cards.map(c=>`<div class="scard">${c.b?`<i>${esc(c.b)}</i>`:''}<b>${esc(c.h)}</b>${c.p?`<span>${esc(c.p)}</span>`:''}</div>`).join('')}</div>`;
+  if(s.list)h+=`<ul class="slist${s.num?' num':''}">${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  if(s.steps)h+=`<div class="ssteps">${s.steps.map((c,j)=>`<div class="sstep"><em>${j+1}</em><div><b>${esc(c.h)}</b>${c.p?`<span>${esc(c.p)}</span>`:''}</div></div>`).join('')}</div>`;
+  if(s.cols)h+=`<div class="scols">${s.cols.map(c=>`<div class="scol"><h3>${esc(c.h)}</h3><ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  if(s.rows)h+=`<table class="srows">${s.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
+  return`<div class="slide${s.accent?' accent':''}"><span class="snum">${i+1} / ${L.slides.length+1}</span><div class="sk">${esc(s.k||'')}</div><h2>${esc(s.t)}</h2>${s.s?`<div class="ss">${esc(s.s)}</div>`:''}${h}</div>`;
+}
+function drawSlide(dir){
+  const L=LEK.find(x=>x.id===LS.id);if(!L)return;const n=L.slides.length+1;LS.i=Math.max(0,Math.min(n-1,LS.i));
+  $('#lek').innerHTML=`<div class="lv"><div class="lvh"><a href="#akademiya">← Академия · все лекции</a><b>${esc(L.title)}</b></div><div class="lprog"><i style="width:${(LS.i+1)/n*100}%"></i></div><div id="sbox">${slideHTML(L,LS.i)}</div>
+  <div class="snav"><button class="btn ghost" type="button" data-sl="-1"${LS.i?'':' disabled'}>← Назад</button><span>${LS.i+1} / ${n}</span><button class="btn" type="button" data-sl="1"${LS.i<n-1?'':' disabled'}>${LS.i<n-1?'Далее →':'Конец'}</button></div></div>`;
+  if(dir){const el=$('#sbox .slide');el.style.setProperty('--dx',(dir>0?40:-40)+'px');el.classList.add('anim')}
+}
+$('#lek').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(b&&!b.disabled){LS.i+=+b.dataset.sl;drawSlide(+b.dataset.sl)}});
+document.addEventListener('keydown',e=>{if($('#v-lek').hidden||!LS.id||/input|textarea|select/i.test(e.target.tagName))return;if(e.key==='ArrowRight'){LS.i++;drawSlide(1)}else if(e.key==='ArrowLeft'){LS.i--;drawSlide(-1)}});
+let sx=null;$('#lek').addEventListener('touchstart',e=>{if(e.target.closest('.slide'))sx=e.touches[0].clientX},{passive:true});
+$('#lek').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const d=dx<0?1:-1;LS.i+=d;drawSlide(d)}});
 /* Увдшка — ИИ-помощник */
 const M={hist:[],busy:false,opened:false};
 const TS_KEY='0x4AAAAAAGhmOh9B248_tl5i';let tsId=null,tsCur='',tsWaiters=[];
