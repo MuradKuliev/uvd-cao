@@ -88,7 +88,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .res{padding:22px 0 48px}
 .meta{color:var(--mute);font-size:14px;margin-bottom:12px}
 .art{border-top:1px solid var(--line);padding:16px 0}
-.art h3{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.art h3{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.art h3 .tt{flex:1 1 240px;min-width:0}
 .tag{font-size:13px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:2px 8px;white-space:nowrap}
 .tag.r{background:var(--red)}.tag.g{background:#3c4a60}
 .ch{font-size:13px;color:var(--mute);margin-top:2px}
@@ -336,8 +336,11 @@ function fmt(h){
 function artHTML(k,a,terms,full){
   const title=a.title||'';
   const ft=a.t||'';let tx=ft,cut=false;
-  if(!full&&ft.length>520){const i=terms.length?ft.toLowerCase().indexOf(terms[0]):-1;const s=Math.max(0,i-160);tx=(s?'… ':'')+ft.slice(s,s+520)+'…';cut=true}
-  return `<article class="art" id="${k}-${esc(a.n)}" data-k="${k}" data-n="${esc(a.n)}" data-q="${esc(terms.join(' '))}"><h3><span class="tag ${k==='uk'?'r':k==='ustav'?'g':''}">${TAG[k]} ${esc(a.n)}</span>${hl(title,terms)}</h3>${a.ch?`<div class="ch">${esc(a.ch)}</div>`:''}${a.cut?'<div class="warn">Сокращённая редакция — полный текст будет добавлен. Сверяйтесь с форумом.</div>':''}<div class="tx">${fmt(hl(tx,terms))}</div>${cut?'<button type="button" class="more">Показать полностью</button>':''}</article>`;
+  if(!full&&ft.length>520){const i=terms.length?ft.toLowerCase().indexOf(terms[0]):-1;let s=Math.max(0,i-160),pre='';
+    if(s>0){const nl=ft.lastIndexOf('\n',i);if(nl>=0&&i-nl<=420)s=nl+1;else{const sp=ft.indexOf(' ',s);if(sp>0&&sp<i)s=sp+1;pre='… '}}
+    let e=Math.min(ft.length,s+520);if(e<ft.length){const sp=ft.lastIndexOf(' ',e);if(sp>s+200)e=sp}
+    tx=pre+ft.slice(s,e).replace(/^\s+/,'').replace(/\s+$/,'')+(e<ft.length?' …':'');cut=true}
+  return `<article class="art" id="${k}-${esc(a.n)}" data-k="${k}" data-n="${esc(a.n)}" data-q="${esc(terms.join(' '))}"><h3><span class="tag ${k==='uk'?'r':k==='ustav'?'g':''}">${TAG[k]} ${esc(a.n)}</span><span class="tt">${hl(title,terms)}</span></h3>${a.ch?`<div class="ch">${esc(a.ch)}</div>`:''}${a.cut?'<div class="warn">Сокращённая редакция — полный текст будет добавлен. Сверяйтесь с форумом.</div>':''}<div class="tx">${fmt(hl(tx,terms))}</div>${cut?'<button type="button" class="more">Показать полностью</button>':''}</article>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.art .more');if(!b)return;const ar=b.closest('.art');const a=(D[ar.dataset.k]||[]).find(x=>String(x.n)===ar.dataset.n);if(!a)return;const terms=ar.dataset.q?ar.dataset.q.split(' '):[];ar.querySelector('.tx').innerHTML=fmt(hl(a.t||'',terms));b.remove()});
 function all(){
@@ -433,7 +436,7 @@ window.addEventListener('blur',onLeave);
 function ansDone(q,a){return q.t==='text'?!!(a&&a.trim()):q.t==='many'?Array.isArray(a)&&a.length>0:q.t==='order'?true:Number.isInteger(a)}
 function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(E.st!=='run')return;const left=E.deadline-Date.now();if(left<=0){submitExam(true);return}const t=$('#tmr');if(t){const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0');t.classList.toggle('low',left<120000)}},500)}
 async function startExam(){
-  const fio=$('#ename').value.trim().replace(/\s+/g,' '),stat=$('#estat').value.trim(),code=$('#ecode').value.trim(),err=$('#eerr'),go=$('#ego');
+  const fio=$('#ename').value.trim().replace(/\s+/g,' '),stat=$('#estat').value.trim(),code=(()=>{const c=$('#ecode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length>4?c.slice(0,4)+'-'+c.slice(4,8):c})(),err=$('#eerr'),go=$('#ego');
   const W='[А-ЯЁA-Z][а-яёa-z]+(?:-[А-ЯЁA-Z][а-яёa-z]+)?';
   if(!new RegExp('^'+W+' '+W+'$').test(fio)){err.textContent='Имя и фамилия: два слова с большой буквы, например «Иван Иванов»';$('#ename').focus();return}
   if(!/^\d{3}-\d{3}$/.test(stat)){err.textContent='Статик в формате 123-456';$('#estat').focus();return}
@@ -496,6 +499,7 @@ $('#exam').addEventListener('click',e=>{
 });
 $('#eform').addEventListener('submit',e=>{e.preventDefault();startExam()});
 $('#edlg').addEventListener('click',e=>{if(e.target.dataset.close||e.target.id==='edlg')$('#edlg').close()});
+$('#ecode').addEventListener('input',e=>{const el=e.target,c=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);el.value=c.length>4?c.slice(0,4)+'-'+c.slice(4):c});
 $('#estat').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d});
 $('#ename').addEventListener('blur',e=>{e.target.value=e.target.value.trim().replace(/\s+/g,' ').split(' ').map(w=>w.split('-').map(p=>p?p[0].toUpperCase()+p.slice(1).toLowerCase():p).join('-')).join(' ')});
 try{const v=JSON.parse(localStorage.getItem('uvd_exam_id')||'null');if(v){$('#ename').value=v.fio||'';$('#estat').value=v.stat||''}}catch(e){}
