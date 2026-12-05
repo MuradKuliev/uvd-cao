@@ -43,6 +43,33 @@ button,input,select{font:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
 mark{background:var(--hi);color:inherit;border-radius:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Мент — ИИ-помощник */
+#mentBtn{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;background:var(--blue);color:#fff;border-radius:40px;padding:8px 18px 8px 8px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(10,30,80,.45);transition:transform .15s}
+#mentBtn:hover{transform:translateY(-2px)}#mentBtn img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+body.exam-on #mentBtn,body.exam-on #ment{display:none!important}
+#ment{position:fixed;right:22px;bottom:22px;z-index:61;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100dvh - 44px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden}
+#ment[hidden]{display:none}
+.mh{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(180deg,#1e60c4,#1550a8);color:#fff;position:relative}
+.mh:after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#fff 0 33.3%,#1550a8 33.3% 66.6%,#d6282f 66.6%)}
+.mh img{width:42px;height:42px;background:#fff;border-radius:50%;padding:4px;object-fit:contain}.mh b{display:block;font-size:18px}.mh span{font-size:13px;opacity:.85}
+.mh button{margin-left:auto;background:rgba(255,255,255,.15);border:0;color:#fff;width:40px;height:40px;border-radius:12px;font-size:22px;cursor:pointer}
+#mlog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.mm{max-width:88%;padding:10px 13px;border-radius:16px;line-height:1.45;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
+.mm.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px}
+.mm.b{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;max-width:100%}
+.mm.b.err{border-color:var(--red);color:var(--red)}
+.mt{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px;white-space:normal}.mt th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:5px 6px;border-bottom:1px solid var(--line)}
+.mt td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}.mt tr:last-child td{border-bottom:0}
+.mt button{font:inherit;font-weight:800;color:#fff;background:var(--blue);border:0;border-radius:8px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.mt .pun{white-space:pre-line}.mt .pun::first-letter{text-transform:uppercase}
+.mtyping{display:inline-flex;gap:4px}.mtyping i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:mt 1s infinite}.mtyping i:nth-child(2){animation-delay:.15s}.mtyping i:nth-child(3){animation-delay:.3s}
+@keyframes mt{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.msug{display:flex;flex-wrap:wrap;gap:6px}.msug button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 11px;cursor:pointer}
+.mf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.mf textarea{flex:1;resize:none;font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;max-height:110px;min-height:44px}
+.mf button{border:0;background:var(--blue);color:#fff;border-radius:14px;width:48px;font-size:20px;cursor:pointer}.mf button:disabled{opacity:.5}
+.mnote{font-size:11.5px;color:var(--mute);text-align:center;padding:0 10px 8px}
+@media(max-width:560px){#ment{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}#mentBtn{right:14px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -330,6 +357,13 @@ footer a{color:#fff}
 </style>
 <footer><div class="stripe"></div><div class="wrap"><span>Центр УВД по ЦАО ГУ МВД АФО</span><span>Разработал <b>Бакинец</b> для УВД</span><span>Кодексы: <a href="https://forum.rmrp.ru/threads/ugolovnyj-kodeks-rossijskoj-federacii.58209/">УК</a> · <a href="https://forum.rmrp.ru/threads/kodeks-ob-administrativnyx-pravonarushenijax-rossijskoj-federacii.58229/">КоАП</a> · <a href="https://forum.rmrp.ru/threads/processualnyj-kodeks-rossijskoj-federacii.58424/">ПК</a></span></div></footer>
 
+<button id="mentBtn" type="button" aria-haspopup="dialog" aria-controls="ment" aria-label="Открыть ИИ-помощника «Мент»"><img src="logo.webp" alt="">Мент</button>
+<section id="ment" role="dialog" aria-label="Мент — ИИ-помощник по законке" hidden>
+  <div class="mh"><img src="logo.webp" alt=""><div><b>Мент</b><span>ИИ-помощник по законке</span></div><button type="button" id="mclose" aria-label="Закрыть">×</button></div>
+  <div id="mlog" aria-live="polite"></div>
+  <form class="mf" id="mform"><textarea id="mq" rows="1" placeholder="Спроси про статью, устав, задержание…" aria-label="Вопрос Менту" maxlength="500"></textarea><button type="submit" id="msend" aria-label="Отправить">➤</button></form>
+  <div class="mnote">Мент может ошибаться — сверяйся с текстом статьи.</div>
+</section>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -781,6 +815,32 @@ function route(){
 window.addEventListener('hashchange',route);
 route();
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.querySelectorAll('#results,#dbody').forEach(b=>b.innerHTML='<div class="empty">Не удалось загрузить документы. Обнови страницу.</div>')});
+
+/* Мент — ИИ-помощник */
+const M={hist:[],busy:false,opened:false};
+const MSUG=['Меня назвали мусором, что делать?','Где в уставе про головной убор?','Человек ходит в маске','Можно ли обыскать машину?','Права задержанного'];
+function mAdd(cls,html){const d=document.createElement('div');d.className='mm '+cls;d.innerHTML=html;$('#mlog').appendChild(d);$('#mlog').scrollTop=1e9;return d}
+function mOpen(){const p=$('#ment');p.hidden=false;$('#mentBtn').hidden=true;
+  if(!M.opened){M.opened=true;mAdd('b','Здравия желаю, товарищ! Я — <b>Мент</b>, помощник по уставу, УК, КоАП и ПК. Опиши ситуацию простыми словами — подскажу статьи и наказание.<div class="msug" style="margin-top:10px">'+MSUG.map(t=>`<button type="button" data-ms="${esc(t)}">${esc(t)}</button>`).join('')+'</div>')}
+  setTimeout(()=>$('#mq').focus(),50)}
+function mClose(){$('#ment').hidden=true;$('#mentBtn').hidden=false;$('#mentBtn').focus()}
+function mRows(rows){if(!rows||!rows.length)return'';return`<table class="mt"><thead><tr><th>Статья</th><th>Что означает</th><th>Наказание</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button type="button" data-mk="${esc(r.k)}" data-mn="${esc(r.n)}" title="Открыть текст">${esc(r.ref)}</button></td><td>${esc(r.mean)}</td><td class="pun">${esc(r.pun)}</td></tr>`).join('')}</tbody></table>`}
+async function mAsk(q){
+  q=q.trim();if(!q||M.busy)return;M.busy=true;$('#msend').disabled=true;
+  mAdd('u',esc(q));const t=mAdd('b','<span class="mtyping" aria-label="Мент печатает"><i></i><i></i><i></i></span>');
+  try{const j=await api('/api/ment',{q,hist:M.hist.slice(-4)});
+    t.innerHTML=esc(j.text)+mRows(j.rows);M.hist.push({role:'user',text:q},{role:'bot',text:j.text})}
+  catch(e){t.classList.add('err');t.textContent=e.message||'Мент сейчас не на связи.'}
+  M.busy=false;$('#msend').disabled=false;$('#mlog').scrollTop=1e9;$('#mq').focus()}
+$('#mentBtn').addEventListener('click',mOpen);$('#mclose').addEventListener('click',mClose);
+$('#ment').addEventListener('keydown',e=>{if(e.key==='Escape')mClose()});
+$('#mform').addEventListener('submit',e=>{e.preventDefault();const q=$('#mq').value;$('#mq').value='';$('#mq').style.height='';mAsk(q)});
+$('#mq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#mform').requestSubmit()}});
+$('#mq').addEventListener('input',e=>{e.target.style.height='';e.target.style.height=Math.min(110,e.target.scrollHeight)+'px'});
+$('#mlog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ms){b.parentElement.remove();mAsk(b.dataset.ms)}
+  else if(b.dataset.mk){$('#q').value=b.dataset.mn;$('#scope').value=b.dataset.mk;if(window.innerWidth<=560)mClose();if(location.hash&&location.hash!=='#home')location.hash='home';else search();setTimeout(()=>$('#results').scrollIntoView({behavior:'smooth'}),80)}});
+setInterval(()=>document.body.classList.toggle('exam-on',typeof E!=='undefined'&&E.st==='run'),700);
 }
 </script>
 </body>
