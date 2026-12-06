@@ -506,9 +506,17 @@ $('#dshow').addEventListener('click',()=>{if(!dcur)return;$('#drill').textConten
 /* экзамен (сервер) */
 const API='https://uvd-exams.murad020408.workers.dev';
 async function api(p,b){
-  let r;try{r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})}catch(e){throw new Error('Нет связи с сервером экзаменов. Проверь интернет и попробуй ещё раз.')}
-  let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok)throw new Error(j.error||'Ошибка сервера');return j;
+  const tries=(p==='/api/start'||p==='/api/submit')?4:2;let lastErr='';
+  for(let t=0;t<tries;t++){
+    if(t)await new Promise(r=>setTimeout(r,700*t));
+    let r;try{r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store'})}catch(e){lastErr='net';continue}
+    let txt='';try{txt=await r.text()}catch(e){lastErr='cut';continue}
+    let j=null;try{j=JSON.parse(txt)}catch(e){}
+    if(!r.ok)throw new Error((j&&j.error)||'Ошибка сервера ('+r.status+')');
+    if(!j){lastErr='cut';continue}
+    return j;
+  }
+  throw new Error(lastErr==='cut'?'Связь с сервером оборвалась на середине (так бывает у некоторых провайдеров в РФ). Нажми ещё раз — тот же код сработает. Если не помогает — включи VPN.':'Нет связи с сервером экзаменов. Проверь интернет или включи VPN и попробуй ещё раз.');
 }
 const E={leaves:0,want:'',st:'menu',sid:'',title:'',qs:[],i:0,ans:[],deadline:0,name:'',res:null,err:'',busy:false};
 let tick=null,lastLeave=0;
