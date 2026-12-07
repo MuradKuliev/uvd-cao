@@ -508,8 +508,8 @@ const API='https://uvd-exams.murad020408.workers.dev';
 async function api(p,b,to){
   const tries=(p==='/api/start'||p==='/api/submit'||p==='/api/results')?4:2;let lastErr='';
   for(let t=0;t<tries;t++){
-    if(t)await new Promise(r=>setTimeout(r,700*t));
-    const ac=new AbortController(),tm=to?setTimeout(()=>ac.abort(),to):0;
+    if(t){window.onApiRetry&&window.onApiRetry(t+1,tries);await new Promise(r=>setTimeout(r,700*t))}
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),to||15000);
     let r;try{r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:ac.signal})}catch(e){clearTimeout(tm);lastErr=ac.signal.aborted?'cut':'net';continue}
     let txt='';try{txt=await r.text()}catch(e){clearTimeout(tm);lastErr='cut';continue}
     clearTimeout(tm);
@@ -535,11 +535,11 @@ async function startExam(){
   const name=fio+' | '+stat;
   try{localStorage.setItem('uvd_exam_id',JSON.stringify({fio,stat}))}catch(e){}
   if(!/^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(code)){err.textContent='Введи код в формате ABCD-1234';return}
-  err.textContent='';go.disabled=true;go.textContent='Проверяю код…';
+  err.textContent='';go.disabled=true;go.textContent='Проверяю код…';window.onApiRetry=(n,m)=>{go.textContent=`Связь медленная, пробую ещё (${n}/${m})…`};
   try{const j=await api('/api/start',{code,name,test:E.want});Object.assign(E,{leaves:0,st:'run',sid:j.sid,title:j.title,qs:j.qs,i:0,deadline:Date.now()+j.time*60000,name,res:null,busy:false,err:''});
     E.ans=j.qs.map(q=>q.t==='order'?q.o.map((_,k)=>k):q.t==='many'?[]:q.t==='text'?'':null);$('#edlg').close();location.hash='exam';startTimer();renderExam()}
   catch(e){err.textContent=e.message}
-  go.disabled=false;go.textContent='Начать экзамен';
+  window.onApiRetry=null;go.disabled=false;go.textContent='Начать экзамен';
 }
 async function submitExam(auto){
   if(E.st!=='run'||E.busy)return;
@@ -628,7 +628,7 @@ function errHTML(w,i){if(typeof w==='string')return`<div class="err1"><div class
   const lst=(arr,cls)=>arr.length?(w.t==='order'?`<ol class="eol ${cls}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:arr.map(x=>`<span class="ech ${cls==='bad'&&(w.right||[]).includes(x)?'part':cls}">${esc(x)}</span>`).join('')):'<span class="ech none">— не ответил —</span>';
   return`<div class="err1"><div class="eq">${i+1}. ${esc(w.q)}</div><div class="erow2"><span class="elab">Выбрал курсант</span><div>${lst(w.got||[],'bad')}</div></div><div class="erow2"><span class="elab">Правильный ответ</span><div>${lst(w.right||[],'good')}</div></div></div>`}
 function keepOpen(fn){const open=[...document.querySelectorAll('#instr details')].map(d=>d.open),y=scrollY;fn();document.querySelectorAll('#instr details').forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]});scrollTo(0,y)}
-const RPAGE=8;
+const RPAGE=5;
 async function loadRes(more){if(!more){I.res=null;I.next=0;I.more=false}I.lmore=true;renderInstr();
   try{const j=await api('/api/results',{pass:I.pass,offset:I.next||0,limit:RPAGE},12000);const seen=new Set((I.res||[]).map(r=>r.id));
     I.res=(I.res||[]).concat(j.results.filter(r=>!seen.has(r.id)));I.more=!!j.more;I.next=j.next||0}
