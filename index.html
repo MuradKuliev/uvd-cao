@@ -504,21 +504,24 @@ $('#dnext').addEventListener('click',()=>{if(!D)return;const pool=D.codes.concat
 $('#dshow').addEventListener('click',()=>{if(!dcur)return;$('#drill').textContent=dcur[0]+' — '+dcur[1];$('#dshow').disabled=true});
 
 /* экзамен (сервер) */
-const API='https://uvd-exams.murad020408.workers.dev';
+const API='https://uvd-exams.murad020408.workers.dev',API2='https://uvd-cao.vercel.app/api/p?p=';
+let apiAlt=(()=>{try{return localStorage.getItem('uvd_api')==='2'}catch(e){return false}})();
+function apiUse(alt){apiAlt=alt;try{localStorage.setItem('uvd_api',alt?'2':'1')}catch(e){}}
 async function api(p,b,to){
-  const tries=(p==='/api/start'||p==='/api/submit'||p==='/api/results')?4:2;let lastErr='';
+  const tries=(p==='/api/start'||p==='/api/submit'||p==='/api/results')?5:3;let lastErr='';
   for(let t=0;t<tries;t++){
-    if(t){window.onApiRetry&&window.onApiRetry(t+1,tries);await new Promise(r=>setTimeout(r,700*t))}
-    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),to||15000);
-    let r;try{r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:ac.signal})}catch(e){clearTimeout(tm);lastErr=ac.signal.aborted?'cut':'net';continue}
-    let txt='';try{txt=await r.text()}catch(e){clearTimeout(tm);lastErr='cut';continue}
+    if(t){window.onApiRetry&&window.onApiRetry(t+1,tries);await new Promise(r=>setTimeout(r,400*t))}
+    const alt=apiAlt,url=(alt?API2:API)+p;
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),alt?(to||15000):Math.min(to||15000,7000));
+    let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:ac.signal})}catch(e){clearTimeout(tm);lastErr=ac.signal.aborted?'cut':'net';apiUse(!alt);continue}
+    let txt='';try{txt=await r.text()}catch(e){clearTimeout(tm);lastErr='cut';apiUse(!alt);continue}
     clearTimeout(tm);
     let j=null;try{j=JSON.parse(txt)}catch(e){}
-    if(!r.ok)throw new Error((j&&j.error)||'Ошибка сервера ('+r.status+')');
-    if(!j){lastErr='cut';continue}
+    if(!r.ok){if(r.status>=502&&!j){lastErr='net';apiUse(!alt);continue}throw new Error((j&&j.error)||'Ошибка сервера ('+r.status+')')}
+    if(!j){lastErr='cut';apiUse(!alt);continue}
     return j;
   }
-  throw new Error(lastErr==='cut'?'Связь с сервером оборвалась на середине (так бывает у некоторых провайдеров в РФ). Нажми ещё раз — тот же код сработает. Если не помогает — включи VPN.':'Нет связи с сервером экзаменов. Проверь интернет или включи VPN и попробуй ещё раз.');
+  throw new Error(lastErr==='cut'?'Связь с сервером обрывается (так бывает у некоторых провайдеров в РФ). Нажми ещё раз — тот же код сработает. Если не помогает — включи VPN.':'Нет связи с сервером экзаменов (пробовали основной и запасной). Проверь интернет или включи VPN и попробуй ещё раз.');
 }
 const E={leaves:0,want:'',st:'menu',sid:'',title:'',qs:[],i:0,ans:[],deadline:0,name:'',res:null,err:'',busy:false};
 let tick=null,lastLeave=0;
