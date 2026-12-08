@@ -22,6 +22,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>#nw{position:fixed;inset:0;z-index:99999;background:#0b1020;color:#e8ecf5;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;overflow:auto;opacity:0;animation:nwIn .3s 5s forwards}@keyframes nwIn{to{opacity:1}}#nw .b{max-width:720px;margin:40px auto;padding:0 18px}#nw h1{font-size:22px;margin:0 0 6px}#nw h2{font-size:16px;margin:18px 0 6px;color:#9fb4ff}#nw a{color:#7ea2ff}#nw code{background:#1b2440;padding:1px 6px;border-radius:5px}#nw .m{color:#9aa4bd}#nw li{margin:3px 0}</style>
+<div id="nw"><div class="b">
+<h1>Сайт грузится слишком долго?</h1>
+<p class="m">Скорее всего, твой провайдер режет зарубежные сайты. Сам сайт работает: блокировка стоит у провайдера. Обойти её можно бесплатно за 2 минуты, VPN для этого не нужен.</p>
+<h2>1. Попробуй запасной адрес</h2>
+<ul><li><a href="https://uvd-cao.vercel.app">uvd-cao.vercel.app</a></li><li><a href="https://muradkuliev.github.io/uvd-cao/">muradkuliev.github.io/uvd-cao</a></li></ul>
+<h2>2. Если у тебя уже есть zapret (через него обычно работает Discord)</h2>
+<ol><li>Открой папку zapret → <b>lists</b> → файл <b>list-general.txt</b>.</li><li>Допиши в конец три строки: <code>github.io</code> <code>vercel.app</code> <code>workers.dev</code></li><li>Сохрани файл, закрой zapret и запусти его заново.</li></ol>
+<h2>3. Если zapret нет: установка</h2>
+<ol><li>Скачай архив <b>zapret-discord-youtube</b> (автор Flowseal): <a href="https://github.com/Flowseal/zapret-discord-youtube/releases" rel="noopener">GitHub → Releases</a>, файл .zip в последней версии.</li><li>Распакуй его в папку без русских букв, например <code>C:\zapret</code>.</li><li>В <b>lists/list-general.txt</b> допиши те же три строки, как в пункте 2.</li><li>Нажми правой кнопкой на <b>general.bat</b> → «Запуск от имени администратора». Окно не закрывай.</li><li>Обнови эту страницу (Ctrl+F5).</li></ol>
+<h2>Если стоит GoodbyeDPI</h2>
+<p>Запусти <b>2_any_country_dnsredir.cmd</b>: этот режим работает для всех сайтов сразу.</p>
+<h2>Не помогло?</h2>
+<ul><li>Попробуй другие файлы <b>general (ALT…).bat</b> из папки zapret.</li><li>Последний вариант: включи любой VPN.</li><li>Код от инструктора не сгорает из-за проблем со связью, тот же код сработает повторно.</li></ul>
+<p class="m">Это окно пропадёт само, когда сайт догрузится.</p>
+</div></div>
 <style>
 /* VOICE everyday-work: служебный справочник, который открывают посреди смены
    IDEA бело-синяя ливрея патрульной машины: синее поле, белый текст, тонкая красно-синяя полоса
@@ -956,5 +972,6 @@ $('#mlog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 setInterval(()=>document.body.classList.toggle('exam-on',typeof E!=='undefined'&&E.st==='run'),700);
 }
 </script>
+<script>(function(){var n=document.getElementById("nw");if(n)n.remove()})()</script>
 </body>
 </html>
