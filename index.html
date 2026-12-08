@@ -209,6 +209,17 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .times>span:nth-last-child(-n+2){border-bottom:0}
 </style>
 <main id="v-lek" class="view" hidden><div class="wrap" id="lek" style="padding-block:28px 40px"></div></main>
+<main id="v-net" class="view" hidden><div class="wrap memo">
+  <h2>Не открывается сайт или экзамен?</h2>
+  <p class="meta">Некоторые провайдеры в РФ режут зарубежные сайты (ошибки «ERR_CONNECTION_RESET», «Нет связи с сервером», бесконечная загрузка). Сам сайт это исправить не может — блокировка стоит у провайдера. Обходится за 2 минуты бесплатной программой <b>zapret</b> (не VPN: скорость не падает, работает напрямую). Если у тебя открывается Discord — скорее всего, она или похожая уже стоит.</p>
+  <div class="mgrid">
+    <div class="mcard"><h3>1. Запасные адреса сайта</h3><ul><li>Основной: <a href="https://muradkuliev.github.io/uvd-cao/">muradkuliev.github.io/uvd-cao</a></li><li>Запасной: <a href="https://uvd-cao.vercel.app">uvd-cao.vercel.app</a></li><li>Экзамен сам переключается на запасной сервер, если основной не отвечает.</li></ul></div>
+    <div class="mcard"><h3>2. Уже стоит zapret</h3><ol><li>Открой папку программы → <b>lists</b> → файл <b>list-general.txt</b>.</li><li>Допиши в конец три строки:<br><code>github.io</code><br><code>vercel.app</code><br><code>workers.dev</code></li><li>Сохрани, закрой zapret и запусти заново.</li></ol></div>
+    <div class="mcard"><h3>3. Нет программы</h3><ol><li>Скачай архив <b>zapret-discord-youtube</b> (автор Flowseal) со страницы <a href="https://github.com/Flowseal/zapret-discord-youtube/releases" rel="noopener">GitHub → Releases</a>.</li><li>Распакуй в папку без русских букв, например <code>C:\zapret</code>.</li><li>Добавь сайты в <b>lists/list-general.txt</b>, как в пункте 2.</li><li>Запусти <b>general.bat</b> от имени администратора и не закрывай окно.</li></ol></div>
+    <div class="mcard"><h3>4. GoodbyeDPI вместо zapret</h3><ul><li>Запускай <b>2_any_country_dnsredir.cmd</b> — работает для всех сайтов сразу.</li><li>Или допиши те же три строки в его список сайтов и запусти свой обычный файл.</li></ul></div>
+    <div class="mcard"><h3>Не помогло</h3><ul><li>Попробуй другие <b>general (ALT…).bat</b> из той же папки.</li><li>Последний вариант — любой VPN.</li><li>Код инструктора не сгорает от ошибок связи: тот же код сработает повторно.</li></ul></div>
+  </div>
+</div></main>
 <main id="v-memo" class="view" hidden><div class="wrap memo">
   <h2>Памятка: задержание и арест</h2>
   <div class="mgrid">
@@ -390,7 +401,7 @@ footer{background:var(--blue2);color:#fff;font-size:14px}
 footer .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:#fff}
 </style>
-<footer><div class="stripe"></div><div class="wrap"><span>Центр УВД по ЦАО ГУ МВД АФО</span><span>Разработал <b>Бакинец</b> для УВД</span><span>Кодексы: <a href="https://forum.rmrp.ru/threads/ugolovnyj-kodeks-rossijskoj-federacii.58209/">УК</a> · <a href="https://forum.rmrp.ru/threads/kodeks-ob-administrativnyx-pravonarushenijax-rossijskoj-federacii.58229/">КоАП</a> · <a href="https://forum.rmrp.ru/threads/processualnyj-kodeks-rossijskoj-federacii.58424/">ПК</a></span></div></footer>
+<footer><div class="stripe"></div><div class="wrap"><span>Центр УВД по ЦАО ГУ МВД АФО</span><span>Разработал <b>Бакинец</b> для УВД</span><span><a href="#net">Не открывается сайт?</a></span><span>Кодексы: <a href="https://forum.rmrp.ru/threads/ugolovnyj-kodeks-rossijskoj-federacii.58209/">УК</a> · <a href="https://forum.rmrp.ru/threads/kodeks-ob-administrativnyx-pravonarushenijax-rossijskoj-federacii.58229/">КоАП</a> · <a href="https://forum.rmrp.ru/threads/processualnyj-kodeks-rossijskoj-federacii.58424/">ПК</a></span></div></footer>
 
 <button id="mentBtn" type="button" aria-haspopup="dialog" aria-controls="ment" aria-label="Открыть ИИ-помощника «Увдшка»"><img src="logo.webp" alt="">Увдшка</button>
 <section id="ment" role="dialog" aria-label="Увдшка — ИИ-помощник по законке" hidden>
@@ -521,7 +532,7 @@ async function api(p,b,to){
     if(!j){lastErr='cut';apiUse(!alt);continue}
     return j;
   }
-  throw new Error(lastErr==='cut'?'Связь с сервером обрывается (так бывает у некоторых провайдеров в РФ). Нажми ещё раз — тот же код сработает. Если не помогает — включи VPN.':'Нет связи с сервером экзаменов (пробовали основной и запасной). Проверь интернет или включи VPN и попробуй ещё раз.');
+  throw new Error(lastErr==='cut'?'Связь с сервером обрывается (так бывает у некоторых провайдеров в РФ). Нажми ещё раз — тот же код сработает. Если не помогает — включи VPN. Инструкция по обходу: внизу сайта «Не открывается сайт?».':'Нет связи с сервером экзаменов (пробовали основной и запасной). Проверь интернет или включи VPN и попробуй ещё раз. Инструкция по обходу: внизу сайта «Не открывается сайт?».');
 }
 const E={leaves:0,want:'',st:'menu',sid:'',title:'',qs:[],i:0,ans:[],deadline:0,name:'',res:null,err:'',busy:false};
 let tick=null,lastLeave=0;
@@ -655,6 +666,7 @@ $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button'
 
 /* командирам: статистика подразделения */
 const C={pass:'',name:'',who:'',err:'',busy:false,res:null,wk:0,dep:'all',per:'week',cds:null,hist:null,hstat:'',herr:''};
+const cAll=()=>C.who==='admin'||C.who==='cmd_all';
 const DEPN={akademiya:'Академия',orls:'ОРЛС',osb:'ОСБ',grom:'ОСН «Гром»',pps:'ППС',ugro:'УГРО',admin:'Администратор'};
 function perRange(off){if(C.per==='week')return weekRange(off);const d=new Date();d.setHours(0,0,0,0);d.setDate(1);d.setMonth(d.getMonth()+off);const e=new Date(d);e.setMonth(e.getMonth()+1);return[d.getTime(),e.getTime()-1]}
 function perLabel(a,b){return C.per==='week'?`Неделя ${dm(a)} – ${dm(b)}`:new Date(a).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}
@@ -666,7 +678,7 @@ function delta(a,b,suf=''){if(b===undefined)return'';const d=Math.round((a-b)*10
 function groupBy(rows,key){const m=new Map();for(const r of rows){const k=key(r)||'—';if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return[...m.entries()].map(([k,v])=>[k,cstats(v)]).sort((a,b)=>b[1].n-a[1].n)}
 function topWrong(rows){const m=new Map(),tot=new Map();for(const r of rows){tot.set(r.title,(tot.get(r.title)||0)+1);for(const q of r.wrong||[]){const k=r.title+'\u0000'+(q&&q.q||q);m.set(k,(m.get(k)||0)+1)}}
   return[...m.entries()].map(([k,n])=>{const[t,q]=k.split('\u0000');return{t,q,n,of:tot.get(t)}}).sort((a,b)=>b.n/b.of-a.n/a.of||b.n-a.n).slice(0,10)}
-function cmdReport(rows,st,a,b){const L=[`Отчёт по экзаменам${C.dep!=='all'?' — '+DEPN[C.dep]:C.who.startsWith('cmd_')?' — '+DEPN[C.who.slice(4)]:''}`,`Период: ${C.per==='week'?dm(a)+'–'+dm(b):perLabel(a,b)}`,
+function cmdReport(rows,st,a,b){const L=[`Отчёт по экзаменам${C.dep!=='all'?' — '+DEPN[C.dep]:(C.who.startsWith('cmd_')&&!cAll())?' — '+DEPN[C.who.slice(4)]:''}`,`Период: ${C.per==='week'?dm(a)+'–'+dm(b):perLabel(a,b)}`,
   `Всего попыток: ${st.n} (курсантов: ${st.uniq})`,`Сдали: ${st.p} · Не сдали: ${st.f}${st.w?` · На проверке: ${st.w}`:''}`,`Процент сдачи: ${st.rate}% · Средний балл: ${st.avg}%`,'','По экзаменам:'];
   for(const [k,s] of groupBy(rows,r=>r.title))L.push(`• ${k}: ${s.n} попыт., сдали ${s.p}, не сдали ${s.f}${s.w?`, на проверке ${s.w}`:''}`);
   L.push('','Инструкторы:');for(const [k,s] of groupBy(rows,r=>r.by))L.push(`• ${k}: принял ${s.n}`);
@@ -681,7 +693,7 @@ function renderCmd(){
   let all=C.res||[];if(C.dep!=='all')all=all.filter(r=>r.dept===C.dep||(C.dep==='orls'&&r.dept==='akademiya'));
   const rows=all.filter(r=>r.at>=a&&r.at<=b),prev=all.filter(r=>r.at>=pa&&r.at<=pb);
   const st=cstats(rows),ps=cstats(prev);
-  const depSel=C.who==='admin'?`<label class="meta">Подразделение <select id="cdep">${['all','akademiya','orls','osb','grom','pps','ugro'].map(k=>`<option value="${k}"${C.dep===k?' selected':''}>${k==='all'?'Все':DEPN[k]}</option>`).join('')}</select></label>`:'';
+  const depSel=cAll()?`<label class="meta">Подразделение <select id="cdep">${['all','akademiya','orls','osb','grom','pps','ugro'].map(k=>`<option value="${k}"${C.dep===k?' selected':''}>${k==='all'?'Все':DEPN[k]}</option>`).join('')}</select></label>`:'';
   const tblG=(title,head,g)=>g.length?`<div class="box"><h3>${title}</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>${head}</th><th>Попыток</th><th>Сдали</th><th>Не сдали</th><th>На проверке</th><th>% сдачи</th><th>Ср. балл</th></tr></thead><tbody>${g.map(([k,s])=>`<tr><td>${esc(k)}</td><td>${s.n}</td><td><span class="ok">${s.p}</span></td><td><span class="bad">${s.f}</span></td><td>${s.w}</td><td><div class="bar"><i style="width:${s.rate}%"></i></div>${s.rate}%</td><td>${s.avg}%</td></tr>`).join('')}</tbody></table></div></div>`:'';
   const bad=rows.filter(r=>r.leaves||r.late);
   box.innerHTML=`<h2>Командирам</h2><p class="meta">${esc(C.name)} · <button class="more" type="button" data-cout="1" style="margin:0;padding:4px 10px">Выйти</button></p>
@@ -699,7 +711,7 @@ function renderCmd(){
   </div>
   <div class="erow" style="margin:0 0 6px"><button class="btn" type="button" data-rep="1"${rows.length?'':' disabled'}>Скопировать отчёт за ${pw}</button><span id="crd" class="meta"></span></div>
   ${rows.length?'':`<p class="meta">За этот период экзаменов не было.</p>`}
-  ${C.who==='admin'&&C.dep==='all'?tblG('Сравнение подразделений','Подразделение',groupBy(rows,r=>DEPN[r.dept]||r.dept)):''}
+  ${cAll()&&C.dep==='all'?tblG('Сравнение подразделений','Подразделение',groupBy(rows,r=>DEPN[r.dept]||r.dept)):''}
   ${tblG('По экзаменам','Экзамен',groupBy(rows,r=>r.title))}
   ${tblG('Инструкторы','Кто выдавал код',groupBy(rows,r=>r.by))}
   ${(()=>{const tw=topWrong(rows);return tw.length?`<div class="box"><h3>Самые проблемные вопросы</h3><p class="meta">Где чаще всего ошибаются за этот период. Это темы, которые стоит разобрать на занятиях.</p><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Вопрос</th><th>Экзамен</th><th>Ошиблись</th></tr></thead><tbody>${tw.map(x=>`<tr><td>${esc(x.q)}</td><td class="meta">${esc(x.t)}</td><td><b>${x.n} из ${x.of}</b> · ${Math.round(x.n/x.of*100)}%</td></tr>`).join('')}</tbody></table></div></div>`:''})()}
@@ -854,7 +866,7 @@ async function lekCards(){
 }
 function route(){
   let h=location.hash.slice(1)||'home';const lekId=h.startsWith('lek-')?h.slice(4):null;if(lekId)h='lekcii';else if(h==='lekcii'){location.replace('#akademiya');return}
-  const views={home:'home',zakon:'zakon',post:'post',instr:'instr',cmd:'cmd',otdely:'otdely',osb:'dep',ugro:'dep',grom:'dep',pps:'dep',orls:'dep',akademiya:'dep',ustav:'doc',uk:'doc',koap:'doc',pk:'doc',codes:'codes',memo:'memo',lekcii:'lek',exam:'exam'};
+  const views={net:'net',home:'home',zakon:'zakon',post:'post',instr:'instr',cmd:'cmd',otdely:'otdely',osb:'dep',ugro:'dep',grom:'dep',pps:'dep',orls:'dep',akademiya:'dep',ustav:'doc',uk:'doc',koap:'doc',pk:'doc',codes:'codes',memo:'memo',lekcii:'lek',exam:'exam'};
   if(!views[h])h='home';
   for(const v of document.querySelectorAll('.view'))v.hidden=v.id!=='v-'+views[h];
   for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(views[h]==='dep'||views[h]==='lek'?'otdely':views[h]==='doc'?'zakon':h));
