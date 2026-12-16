@@ -273,7 +273,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .exm p{margin:4px 0 10px;color:var(--mute);font-size:15px}
 .unlock{display:flex;gap:8px;flex-wrap:wrap}
 .unlock input{width:9em;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:46px;font-size:18px;letter-spacing:.2em;text-align:center}
-.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}.msg.ok{color:#2e9b5b;font-weight:600}.msg.ok:empty,.msg.err:empty{display:none}
 .msg.err{color:var(--red)}
 .go{display:inline-block;background:#1f8a4c;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 18px}
 @media(max-width:820px){.dcols{grid-template-columns:minmax(0,1fr)}.dhead{grid-template-columns:minmax(0,1fr)}.abbr{order:-1}}
@@ -636,8 +636,8 @@ function renderInstr(){
     <form id="ilogin" style="max-width:420px"><label class="meta" for="ipass">Пароль отдела</label><input id="ipass" type="password" class="inp" autocomplete="current-password" required>
     <div class="erow"><button class="btn" type="submit"${I.busy?' disabled':''}>${I.busy?'Вход…':'Войти'}</button></div><div class="msg err" role="alert">${esc(I.err)}</div></form>`;return}
   const res=I.res;
-  box.innerHTML=`<h2>Кабинет инструктора</h2><p class="meta">Отдел: <b>${esc(I.name)}</b> · <button class="more" type="button" data-out="1" style="margin:0;padding:4px 10px">Выйти</button></p>
-  <div class="box"><h3>Выдать код на экзамен</h3>${I.tests.length?`<div class="frm"><label>Экзамен<select id="itest">${I.tests.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></label><label>Кто выдаёт (ИФ инструктора)<input id="iby" value="${esc(I.by)}" placeholder="Иван Иванов"></label></div>
+  box.innerHTML=`<h2>Кабинет инструктора</h2><p class="meta">Отдел: <b>${esc(I.name)}</b>${I.me?` · Инструктор: <b>${esc(I.me)}</b>`:''} · <button class="more" type="button" data-out="1" style="margin:0;padding:4px 10px">Выйти</button></p>
+  <div class="box"><h3>Выдать код на экзамен</h3>${I.tests.length?`<div class="frm"><label>Экзамен<select id="itest">${I.tests.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></label><label>Кто выдаёт (ИФ инструктора)<input id="iby"${I.me?' readonly title="Личный код инструктора: имя подставляется автоматически"':''} value="${esc(I.by)}" placeholder="Иван Иванов"></label></div>
   <div class="erow"><button class="btn" type="button" data-gen="1"${I.busy?' disabled':''}>Сгенерировать код</button></div>
   ${I.code?`<div style="margin-top:14px"><div class="meta">${esc(I.code.test)} · действует до ${new Date(I.code.exp).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}, одна попытка</div><div class="bigcode">${esc(I.code.code)}</div><button class="btn ghost" type="button" data-cc="1">Скопировать код</button> <span id="ccd" class="meta"></span></div>`:''}`:'<p class="meta">Для вашего отдела экзаменов пока нет.</p>'}
   <div class="msg err" role="alert">${esc(I.err)}</div></div>
@@ -664,9 +664,9 @@ async function loadRes(more){if(!more){I.res=null;I.next=0;I.more=false}I.lmore=
     I.res=(I.res||[]).concat(j.results.filter(r=>!seen.has(r.id)));I.more=!!j.more;I.next=j.next||0}
   catch(e){I.err=e.message;if(!I.res)I.res=[]}I.lmore=false;keepOpen(()=>renderInstr())}
 $('#instr').addEventListener('submit',async e=>{if(e.target.id!=='ilogin')return;e.preventDefault();I.busy=true;I.err='';const p=$('#ipass').value;renderInstr();
-  try{const j=await api('/api/login',{pass:p});Object.assign(I,{pass:p,dept:j.dept,name:j.name,tests:j.tests,busy:false});loadRes()}catch(err){I.err=err.message;I.busy=false;renderInstr()}});
+  try{const j=await api('/api/login',{pass:p});Object.assign(I,{pass:p,dept:j.dept,name:j.name,tests:j.tests,busy:false,me:j.me||'',by:j.me||I.by});loadRes()}catch(err){I.err=err.message;I.busy=false;renderInstr()}});
 $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.out){Object.assign(I,{pass:'',dept:'',code:null,res:null,err:'',marks:{},editing:{}});renderInstr()}
+  if(b.dataset.out){Object.assign(I,{pass:'',dept:'',me:'',code:null,res:null,err:'',marks:{},editing:{}});renderInstr()}
   else if(b.dataset.gen){I.by=$('#iby').value.trim();const test=$('#itest').value;I.busy=true;I.err='';renderInstr();try{I.code=await api('/api/code',{pass:I.pass,test,by:I.by})}catch(err){I.err=err.message}I.busy=false;renderInstr();const sel=$('#itest');if(sel)sel.value=test}
   else if(b.dataset.load){I.marks={};I.editing={};loadRes()}
   else if(b.dataset.lmore){loadRes(true)}
@@ -681,7 +681,7 @@ $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button'
 
 
 /* командирам: статистика подразделения */
-const C={pass:'',name:'',who:'',err:'',busy:false,res:null,wk:0,dep:'all',per:'week',cds:null,hist:null,hstat:'',herr:''};
+const C={pass:'',name:'',who:'',err:'',busy:false,res:null,wk:0,dep:'all',per:'week',cds:null,hist:null,hstat:'',herr:'',tab:'st',tl:null,tdepts:[],ed:null,edId:'',terr:'',tmsg:'',ic:null,icDep:'',icNew:null,icErr:''};
 const cAll=()=>C.who==='admin'||C.who==='cmd_all';
 const DEPN={akademiya:'Академия',orls:'ОРЛС',osb:'ОСБ',grom:'ОСН «Гром»',pps:'ППС',ugro:'УГРО',admin:'Администратор'};
 function perRange(off){if(C.per==='week')return weekRange(off);const d=new Date();d.setHours(0,0,0,0);d.setDate(1);d.setMonth(d.getMonth()+off);const e=new Date(d);e.setMonth(e.getMonth()+1);return[d.getTime(),e.getTime()-1]}
@@ -705,6 +705,10 @@ function renderCmd(){
   if(!C.who){box.innerHTML=`<h2>Командирам</h2><p class="meta">Раздел для командиров подразделений и их заместителей: статистика экзаменов за неделю для еженедельного отчёта. Вход по паролю командования подразделения. Пароль не сохраняется.</p>
     <form id="clogin" style="max-width:420px"><label class="meta" for="cpass">Пароль командования</label><input id="cpass" type="password" class="inp" autocomplete="current-password" required>
     <div class="erow"><button class="btn" type="submit"${C.busy?' disabled':''}>${C.busy?'Вход…':'Войти'}</button></div><div class="msg err" role="alert">${esc(C.err)}</div></form>`;return}
+  const head=`<h2>Командирам</h2><p class="meta">${esc(C.name)} · <button class="more" type="button" data-cout="1" style="margin:0;padding:4px 10px">Выйти</button></p>
+  <div class="seg ctabs" style="margin:0 0 16px;max-width:620px"><button type="button" data-ctab="st"${C.tab==='st'?' aria-pressed="true"':''}>Статистика</button><button type="button" data-ctab="tests"${C.tab==='tests'?' aria-pressed="true"':''}>Тесты</button><button type="button" data-ctab="ins"${C.tab==='ins'?' aria-pressed="true"':''}>Инструкторы</button></div>`;
+  if(C.tab==='tests'){box.innerHTML=head+renderTests();return}
+  if(C.tab==='ins'){box.innerHTML=head+renderIns();return}
   const [a,b]=perRange(C.wk),[pa,pb]=perRange(C.wk-1),pw=C.per==='week'?'неделю':'месяц';
   let all=C.res||[];if(C.dep!=='all')all=all.filter(r=>r.dept===C.dep||(C.dep==='orls'&&r.dept==='akademiya'));
   const rows=all.filter(r=>r.at>=a&&r.at<=b),prev=all.filter(r=>r.at>=pa&&r.at<=pb);
@@ -712,7 +716,7 @@ function renderCmd(){
   const depSel=cAll()?`<label class="meta">Подразделение <select id="cdep">${['all','akademiya','orls','osb','grom','pps','ugro'].map(k=>`<option value="${k}"${C.dep===k?' selected':''}>${k==='all'?'Все':DEPN[k]}</option>`).join('')}</select></label>`:'';
   const tblG=(title,head,g)=>g.length?`<div class="box"><h3>${title}</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>${head}</th><th>Попыток</th><th>Сдали</th><th>Не сдали</th><th>На проверке</th><th>% сдачи</th><th>Ср. балл</th></tr></thead><tbody>${g.map(([k,s])=>`<tr><td>${esc(k)}</td><td>${s.n}</td><td><span class="ok">${s.p}</span></td><td><span class="bad">${s.f}</span></td><td>${s.w}</td><td><div class="bar"><i style="width:${s.rate}%"></i></div>${s.rate}%</td><td>${s.avg}%</td></tr>`).join('')}</tbody></table></div></div>`:'';
   const bad=rows.filter(r=>r.leaves||r.late);
-  box.innerHTML=`<h2>Командирам</h2><p class="meta">${esc(C.name)} · <button class="more" type="button" data-cout="1" style="margin:0;padding:4px 10px">Выйти</button></p>
+  box.innerHTML=head+`
   <div class="wk"><span class="seg"><button type="button" data-per="week"${C.per==='week'?' aria-pressed="true"':''}>Неделя</button><button type="button" data-per="month"${C.per==='month'?' aria-pressed="true"':''}>Месяц</button></span><button class="btn ghost" type="button" data-wk="-1" aria-label="Назад">‹</button><b>${perLabel(a,b)}</b><button class="btn ghost" type="button" data-wk="1" aria-label="Вперёд"${C.wk>=0?' disabled':''}>›</button>${C.wk?'<button class="more" type="button" data-wk="0" style="margin:0">Текущая</button>':''}${depSel}<button class="btn ghost" type="button" data-cload="1" style="margin-left:auto">Обновить</button></div>
   <div class="msg err" role="alert">${esc(C.err)}</div>
   ${C.res===null?'<p class="meta">Загрузка…</p>':`
@@ -740,13 +744,86 @@ function renderCmd(){
   ${C.hist===null?'':C.hist.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${C.hist.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%${r.leaves?`<br><span class="bad">Покидал: ${r.leaves}</span>`:''}${r.late?'<br><span class="bad">Опоздал</span>':''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Попыток с этим статиком не найдено.</p>'}</div>
   <p class="meta">Результаты хранятся 60 дней.</p>`}`;
 }
+
+/* командирам: редактор тестов */
+const QT={one:'Один ответ',many:'Несколько ответов',order:'Порядок',text:'Развёрнутый ответ'};
+async function loadTests(){C.tl=null;C.terr='';renderCmd();try{const j=await api('/api/tests',{pass:C.pass,op:'list'});C.tl=j.tests;C.tdepts=j.depts}catch(e){C.terr=e.message;C.tl=[]}renderCmd()}
+function newQ(){return{q:'',t:'one',o:['',''],a:[0]}}
+function renderTests(){
+  if(C.ed)return renderEditor();
+  return `<div class="box"><h3 style="display:flex;justify-content:space-between;gap:10px;align-items:center">Тесты подразделения <button class="btn" type="button" data-tnew="1">+ Создать тест</button></h3>
+  <p class="meta">Здесь можно менять вопросы, ответы, время и проходной процент. Изменения сразу видят курсанты на новых попытках; кто уже сдаёт — досдаёт старую версию.</p>
+  <div class="msg ok" role="status">${esc(C.tmsg)}</div><div class="msg err" role="alert">${esc(C.terr)}</div>
+  ${C.tl===null?'<p class="meta">Загрузка…</p>':C.tl.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Тест</th><th>Отдел</th><th>Вопросов</th><th>Время</th><th>Проход</th><th></th></tr></thead><tbody>${C.tl.map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${esc(DEPN[t.dept]||t.dept)}</td><td>${t.n?t.n+' из '+t.qs.length:t.qs.length}</td><td>${t.time} мин.</td><td>${t.pass}%</td><td style="white-space:nowrap"><button class="btn ghost" type="button" data-tedit="${esc(t.id)}" style="min-height:36px;padding:4px 12px">Изменить</button> <button class="btn ghost" type="button" data-tdel="${esc(t.id)}" style="min-height:36px;padding:4px 12px">Удалить</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Тестов пока нет.</p>'}</div>`}
+function renderEditor(){const t=C.ed;
+  const opts=(q,qi)=>q.t==='text'?'<p class="meta">Ответ курсант пишет своими словами, проверяет инструктор.</p>':q.o.map((o,oi)=>`<div class="erow" style="margin:4px 0;align-items:center;gap:8px;flex-wrap:nowrap">
+    ${q.t==='order'?`<input class="inp" type="number" min="1" max="${q.o.length}" data-tpos="${qi}:${oi}" value="${q.a.indexOf(oi)+1||''}" title="Место в правильном порядке" style="width:64px;margin:0;flex:none">`:`<label style="display:flex;align-items:center;gap:6px;flex:none;font-size:14px"><input type="${q.t==='one'?'radio':'checkbox'}" name="r${qi}" data-tok="${qi}:${oi}"${q.a.includes(oi)?' checked':''}> верный</label>`}
+    <input class="inp" data-topt="${qi}:${oi}" value="${esc(o)}" placeholder="Вариант ${oi+1}" style="margin:0;flex:1">
+    <button class="btn ghost" type="button" data-todel="${qi}:${oi}" title="Удалить вариант" style="min-height:36px;padding:4px 10px;flex:none"${q.o.length<=2?' disabled':''}>✕</button></div>`).join('')+(q.o.length<12?`<button class="more" type="button" data-toadd="${qi}" style="margin:6px 0 0">+ вариант</button>`:'');
+  return `<div class="box"><h3>${C.edId?'Изменить тест':'Новый тест'}</h3>
+  <div class="frm"><label>Название<input class="inp" data-tf="title" value="${esc(t.title)}" maxlength="100"></label>
+  <label>Отдел<select data-tf="dept">${C.tdepts.map(d=>`<option value="${d}"${t.dept===d?' selected':''}>${esc(DEPN[d]||d)}</option>`).join('')}</select></label>
+  <label>Время, мин.<input class="inp" type="number" min="1" max="120" data-tf="time" value="${t.time}"></label>
+  <label>Проходной процент<input class="inp" type="number" min="1" max="100" data-tf="pass" value="${t.pass}"></label>
+  <label>Вопросов в попытке <span class="meta">(0 — все)</span><input class="inp" type="number" min="0" max="${t.qs.length}" data-tf="n" value="${t.n||0}"></label></div></div>
+  ${t.qs.map((q,qi)=>`<div class="box"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>Вопрос ${qi+1}</b><span style="display:flex;gap:6px;flex-wrap:wrap">
+    <select data-tqt="${qi}" style="min-height:36px">${Object.entries(QT).map(([k,v])=>`<option value="${k}"${q.t===k?' selected':''}>${v}</option>`).join('')}</select>
+    <button class="btn ghost" type="button" data-tqup="${qi}" style="min-height:36px;padding:4px 10px"${qi?'':' disabled'}>↑</button><button class="btn ghost" type="button" data-tqdn="${qi}" style="min-height:36px;padding:4px 10px"${qi<t.qs.length-1?'':' disabled'}>↓</button>
+    <button class="btn ghost" type="button" data-tqdel="${qi}" style="min-height:36px;padding:4px 10px">Удалить вопрос</button></span></div>
+    <textarea class="qtxt" data-tq="${qi}" maxlength="600" placeholder="Текст вопроса" style="min-height:70px;margin:8px 0">${esc(q.q)}</textarea>${opts(q,qi)}</div>`).join('')}
+  <div class="erow"><button class="btn ghost" type="button" data-tqadd="1">+ Добавить вопрос</button></div>
+  <div class="msg err" role="alert">${esc(C.terr)}</div>
+  <div class="erow" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn" type="button" data-tsave="1"${C.busy?' disabled':''}>${C.busy?'Сохраняю…':'Сохранить тест'}</button><button class="btn ghost" type="button" data-tcancel="1">Отмена</button></div>`}
+function keepY(fn){const y=scrollY;fn();scrollTo(0,y)}
+$('#cmd').addEventListener('input',e=>{const el=e.target,t=C.ed;if(!t)return;const d=el.dataset;
+  if(d.tf){t[d.tf]=['time','pass','n'].includes(d.tf)?Number(el.value):el.value}
+  else if(d.tq!==undefined)t.qs[+d.tq].q=el.value;
+  else if(d.topt){const[qi,oi]=d.topt.split(':').map(Number);t.qs[qi].o[oi]=el.value}
+  else if(d.tpos){const[qi,oi]=d.tpos.split(':').map(Number);const q=t.qs[qi];const n=Math.round(Number(el.value))-1;if(n>=0&&n<q.o.length){const a=q.a.slice();const cur=a.indexOf(oi);const at=a[n];a[n]=oi;if(cur>=0)a[cur]=at;q.a=a}}});
+$('#cmd').addEventListener('change',e=>{const el=e.target,t=C.ed;if(!t)return;const d=el.dataset;
+  if(d.tok){const[qi,oi]=d.tok.split(':').map(Number);const q=t.qs[qi];if(q.t==='one')q.a=[oi];else q.a=el.checked?[...new Set([...q.a,oi])]:q.a.filter(x=>x!==oi)}
+  else if(d.tqt!==undefined){const q=t.qs[+d.tqt];q.t=el.value;if(q.t==='text'){q.o=[];q.a=[]}else{if(q.o.length<2)q.o=['',''];q.a=q.t==='order'?q.o.map((_,i)=>i):q.t==='one'?[q.a[0]??0]:q.a.filter(x=>x<q.o.length)}keepY(renderCmd)}});
+$('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,t=C.ed;
+  if(d.tnew){C.ed={title:'',dept:C.tdepts[0],time:15,pass:80,n:0,qs:[newQ()]};C.edId='';C.terr='';C.tmsg='';renderCmd();scrollTo(0,0)}
+  else if(d.tedit){const x=C.tl.find(z=>z.id===d.tedit);C.ed=JSON.parse(JSON.stringify({title:x.title,dept:x.dept,time:x.time,pass:x.pass,n:x.n||0,qs:x.qs.map(q=>({...q,a:q.a||[]}))}));C.edId=x.id;C.terr='';C.tmsg='';renderCmd();scrollTo(0,0)}
+  else if(d.tdel){const x=C.tl.find(z=>z.id===d.tdel);if(!confirm('Удалить тест «'+x.title+'»? Восстановить его будет нельзя.'))return;try{await api('/api/tests',{pass:C.pass,op:'del',id:x.id});C.tmsg='Тест «'+x.title+'» удалён';loadTests();loadCat()}catch(err){C.terr=err.message;renderCmd()}}
+  else if(d.tcancel){C.ed=null;C.terr='';renderCmd()}
+  else if(!t)return;
+  else if(d.tqadd){t.qs.push(newQ());keepY(renderCmd)}
+  else if(d.tqdel!==undefined){if(t.qs.length<=1){C.terr='В тесте должен остаться хотя бы один вопрос';keepY(renderCmd);return}t.qs.splice(+d.tqdel,1);keepY(renderCmd)}
+  else if(d.tqup!==undefined){const i=+d.tqup;[t.qs[i-1],t.qs[i]]=[t.qs[i],t.qs[i-1]];keepY(renderCmd)}
+  else if(d.tqdn!==undefined){const i=+d.tqdn;[t.qs[i+1],t.qs[i]]=[t.qs[i],t.qs[i+1]];keepY(renderCmd)}
+  else if(d.toadd!==undefined){const q=t.qs[+d.toadd];q.o.push('');if(q.t==='order')q.a.push(q.o.length-1);keepY(renderCmd)}
+  else if(d.todel){const[qi,oi]=d.todel.split(':').map(Number);const q=t.qs[qi];q.o.splice(oi,1);q.a=q.t==='order'?q.a.filter(x=>x!==oi).map(x=>x>oi?x-1:x):q.a.filter(x=>x!==oi).map(x=>x>oi?x-1:x);if(q.t==='one'&&!q.a.length)q.a=[0];keepY(renderCmd)}
+  else if(d.tsave){C.busy=true;C.terr='';renderCmd();try{const r=await api('/api/tests',{pass:C.pass,op:'save',id:C.edId,test:t});C.tmsg='Тест «'+t.title+'» сохранён';C.ed=null;C.busy=false;loadTests();loadCat()}catch(err){C.busy=false;C.terr=err.message;keepY(renderCmd)}}
+});
+
+/* командирам: личные коды инструкторов */
+async function loadIns(){C.ic=null;C.icErr='';renderCmd();if(cAll()&&!C.icDep){C.ic=[];renderCmd();return}try{C.ic=(await api('/api/icodes',{pass:C.pass,op:'list',dept:C.icDep})).list}catch(e){C.icErr=e.message;C.ic=[]}renderCmd()}
+function renderIns(){
+  const depSel=cAll()?`<label class="meta">Подразделение <select id="icdep"><option value="">— выбери —</option>${['akademiya','orls','osb','grom','pps','ugro'].map(k=>`<option value="${k}"${C.icDep===k?' selected':''}>${DEPN[k]}</option>`).join('')}</select></label>`:'';
+  return `<div class="box"><h3>Личные коды инструкторов</h3><p class="meta">У каждого инструктора свой код входа в кабинет инструктора. В коде зашито его имя: оно само подставляется в «Кто выдал» и в результаты. Ушёл человек — удали его код, и войти по нему больше нельзя. Общий пароль отдела продолжает работать.</p>
+  ${depSel}
+  ${cAll()&&!C.icDep?'':`<form id="icadd" class="erow" style="margin-top:10px"><input id="icname" class="inp" placeholder="Имя Фамилия инструктора" maxlength="60" style="max-width:280px;margin:0" required><button class="btn" type="submit">Выдать код</button></form>
+  ${C.icNew?`<div class="box" style="margin-top:12px;border-color:var(--blue)"><div class="meta">Код для <b>${esc(C.icNew.name)}</b>. Он показывается <b>один раз</b>: скопируй и отправь инструктору в личку.</div><div class="bigcode">${esc(C.icNew.code)}</div><button class="btn ghost" type="button" data-iccopy="1">Скопировать код</button> <span id="icc" class="meta"></span></div>`:''}
+  <div class="msg err" role="alert">${esc(C.icErr)}</div>
+  ${C.ic===null?'<p class="meta">Загрузка…</p>':C.ic.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Инструктор</th><th>Код выдан</th><th></th></tr></thead><tbody>${C.ic.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${new Date(x.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td><button class="btn ghost" type="button" data-icdel="${esc(x.id)}" style="min-height:36px;padding:4px 12px">Удалить код</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Личных кодов пока нет.</p>'}`}</div>`}
+$('#cmd').addEventListener('change',e=>{if(e.target.id==='icdep'){C.icDep=e.target.value;C.icNew=null;loadIns()}});
+$('#cmd').addEventListener('submit',async e=>{if(e.target.id!=='icadd')return;e.preventDefault();const name=$('#icname').value.trim();C.icErr='';
+  try{const j=await api('/api/icodes',{pass:C.pass,op:'add',name,dept:C.icDep});C.icNew={name:j.name,code:j.code};C.ic=j.list}catch(err){C.icErr=err.message}renderCmd()});
+$('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.iccopy){navigator.clipboard?.writeText(C.icNew.code).then(()=>$('#icc').textContent='Скопировано').catch(()=>{})}
+  else if(b.dataset.icdel){const x=C.ic.find(z=>z.id===b.dataset.icdel);if(!confirm('Удалить код инструктора '+x.name+'? Он больше не сможет войти по нему.'))return;
+    try{C.ic=(await api('/api/icodes',{pass:C.pass,op:'del',id:x.id,dept:C.icDep})).list;C.icNew=null}catch(err){C.icErr=err.message}renderCmd()}});
+
 async function loadCds(){try{C.cds=(await api('/api/cd',{pass:C.pass})).list}catch(e){C.cds=[]}renderCmd()}
 async function loadCmd(){C.res=null;C.err='';renderCmd();loadCds();const[a]=perRange(C.wk-1),[,b]=perRange(C.wk);
   try{C.res=(await api('/api/stats',{pass:C.pass,from:a,to:b})).results}catch(e){C.err=e.message;C.res=[]}renderCmd()}
 $('#cmd').addEventListener('submit',async e=>{if(e.target.id!=='clogin')return;e.preventDefault();C.busy=true;C.err='';const p=$('#cpass').value;renderCmd();
   try{const j=await api('/api/stats',{pass:p,info:1});Object.assign(C,{pass:p,who:j.who,name:j.name,busy:false,wk:0,dep:'all'});loadCmd()}catch(err){C.err=err.message;C.busy=false;renderCmd()}});
 $('#cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.cout){Object.assign(C,{pass:'',who:'',name:'',res:null,err:'',cds:null,hist:null,hstat:'',herr:''});renderCmd()}
+  if(b.dataset.cout){Object.assign(C,{pass:'',who:'',name:'',res:null,err:'',cds:null,hist:null,hstat:'',herr:'',tab:'st',tl:null,ed:null,ic:null,icNew:null});renderCmd()}
+  else if(b.dataset.ctab){C.tab=b.dataset.ctab;if(C.tab==='tests'&&!C.tl)loadTests();if(C.tab==='ins'&&!C.ic)loadIns();renderCmd()}
   else if(b.dataset.wk!==undefined){C.wk=b.dataset.wk==='0'?0:Math.min(0,C.wk+Number(b.dataset.wk));loadCmd()}
   else if(b.dataset.cload)loadCmd();
   else if(b.dataset.per){if(C.per!==b.dataset.per){C.per=b.dataset.per;C.wk=0;loadCmd()}}
@@ -863,6 +940,9 @@ const DEPS=[
  ex:[{k:'pere',t:'Переаттестация',d:'Для пришедших переводом из других организаций. 50 вопросов, 30 минут, проход от 80%.'},{k:'itog',t:'Итоговый экзамен',d:'Выпускной экзамен Академии. 25 вопросов, 20 минут.'},{k:'rabota',t:'Работа сотрудника УВД',d:'Основы службы. 11 вопросов, 10 минут.'}]}
 ];
 function renderDeps(){$('#dgrid').innerHTML=DEPS.map(d=>`<a class="dcard" href="#${d.id}"><b>${esc(d.abbr)}</b><strong>${esc(d.name)}</strong><span>${esc(d.about.slice(0,110))}…</span><small>${d.ex.length?'Экзаменов: '+d.ex.length:'Экзамены скоро'} →</small></a>`).join('')}
+let CAT=null;
+function catEx(id,d){if(!CAT)return d.ex;return CAT.filter(t=>t.dept===id).map(t=>({k:t.id,t:t.title,d:`${t.n} ${t.n%10===1&&t.n%100!==11?'вопрос':t.n%10>=2&&t.n%10<=4&&(t.n%100<10||t.n%100>=20)?'вопроса':'вопросов'}, ${t.time} мин., проход от ${t.pass}%`+(t.texts?` · ${t.texts} развёрнутых ответов проверяет инструктор`:'')}))}
+function loadCat(){api('/api/catalog',{}).then(j=>{CAT=j.tests;const h=location.hash.slice(1);if(DEPS.some(d=>d.id===h))renderDep(h)}).catch(()=>{})}
 function renderDep(id){
   const d=DEPS.find(x=>x.id===id);
   $('#dep').innerHTML=`<a class="back" href="#otdely">← Все отделы</a>
@@ -871,7 +951,7 @@ function renderDep(id){
     <div class="box"><h3>Полномочия и обязанности</h3><ul>${d.duties.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${d.pos.length?`<div class="box"><h3>Должности</h3><div class="pos">${d.pos.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div></div>`:''}
   </div><div>
-    <div class="box"><h3>Экзамены отдела</h3>${d.ex.length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p><button class="btn" type="button" data-exam="${x.k}" data-title="${esc(x.t)}">Сдать экзамен</button></div>`).join('')+'<p class="meta">Нужен одноразовый код от инструктора отдела.</p>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
+    <div class="box"><h3>Экзамены отдела</h3>${(d.ex=catEx(id,d),d.ex).length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p><button class="btn" type="button" data-exam="${x.k}" data-title="${esc(x.t)}">Сдать экзамен</button></div>`).join('')+'<p class="meta">Нужен одноразовый код от инструктора отдела.</p>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
     <div class="box"><h3>Важно знать</h3><ul>${d.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
   </div></div>${id==='akademiya'?'<div class="box" style="margin-top:18px"><h3>Лекции</h3><p class="meta">Учебные презентации для курсантов. Листай стрелками ← →, свайпом или кнопками.</p><div class="lgrid" id="aklek"><p class="meta">Загрузка…</p></div></div>':''}`;
   if(id==='akademiya')lekCards();
@@ -901,7 +981,7 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 route();
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.querySelectorAll('#results,#dbody').forEach(b=>b.innerHTML='<div class="empty">Не удалось загрузить документы. Обнови страницу.</div>')});
+loadCat();fetch('data.json').then(r=>r.json()).then(j=>{D=j;route()}).catch(()=>{document.querySelectorAll('#results,#dbody').forEach(b=>b.innerHTML='<div class="empty">Не удалось загрузить документы. Обнови страницу.</div>')});
 
 
 /* Лекции */
