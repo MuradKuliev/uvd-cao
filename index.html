@@ -746,7 +746,8 @@ function renderCmd(){
 }
 
 /* командирам: редактор тестов */
-const QT={one:'Один ответ',many:'Несколько ответов',order:'Порядок',text:'Развёрнутый ответ'};
+const QT={one:'Один верный ответ',many:'Несколько верных',order:'Порядок (стрелками)',text:'Развёрнутый ответ'};
+const ordNorm=q=>{if(q.t==='order'&&q.a&&q.a.length===q.o.length){q.o=q.a.map(i=>q.o[i]);q.a=q.o.map((_,i)=>i)}return q};
 async function loadTests(){C.tl=null;C.terr='';renderCmd();try{const j=await api('/api/tests',{pass:C.pass,op:'list'});C.tl=j.tests;C.tdepts=j.depts}catch(e){C.terr=e.message;C.tl=[]}renderCmd()}
 function newQ(){return{q:'',t:'one',o:['',''],a:[0]}}
 function renderTests(){
@@ -757,7 +758,7 @@ function renderTests(){
   ${C.tl===null?'<p class="meta">Загрузка…</p>':C.tl.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Тест</th><th>Отдел</th><th>Вопросов</th><th>Время</th><th>Проход</th><th></th></tr></thead><tbody>${C.tl.map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${esc(DEPN[t.dept]||t.dept)}</td><td>${t.n?t.n+' из '+t.qs.length:t.qs.length}</td><td>${t.time} мин.</td><td>${t.pass}%</td><td style="white-space:nowrap"><button class="btn ghost" type="button" data-tedit="${esc(t.id)}" style="min-height:36px;padding:4px 12px">Изменить</button> <button class="btn ghost" type="button" data-tdel="${esc(t.id)}" style="min-height:36px;padding:4px 12px">Удалить</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Тестов пока нет.</p>'}</div>`}
 function renderEditor(){const t=C.ed;
   const opts=(q,qi)=>q.t==='text'?'<p class="meta">Ответ курсант пишет своими словами, проверяет инструктор.</p>':q.o.map((o,oi)=>`<div class="erow" style="margin:4px 0;align-items:center;gap:8px;flex-wrap:nowrap">
-    ${q.t==='order'?`<input class="inp" type="number" min="1" max="${q.o.length}" data-tpos="${qi}:${oi}" value="${q.a.indexOf(oi)+1||''}" title="Место в правильном порядке" style="width:64px;margin:0;flex:none">`:`<label style="display:flex;align-items:center;gap:6px;flex:none;font-size:14px"><input type="${q.t==='one'?'radio':'checkbox'}" name="r${qi}" data-tok="${qi}:${oi}"${q.a.includes(oi)?' checked':''}> верный</label>`}
+    ${q.t==='order'?`<b style="width:26px;flex:none;text-align:right">${oi+1}.</b><button class="btn ghost" type="button" data-toup="${qi}:${oi}" title="Выше" style="min-height:36px;padding:4px 10px;flex:none"${oi?'':' disabled'}>↑</button><button class="btn ghost" type="button" data-todn="${qi}:${oi}" title="Ниже" style="min-height:36px;padding:4px 10px;flex:none"${oi<q.o.length-1?'':' disabled'}>↓</button>`:`<label style="display:flex;align-items:center;gap:6px;flex:none;font-size:14px;cursor:pointer"><input type="${q.t==='one'?'radio':'checkbox'}" name="r${qi}" data-tok="${qi}:${oi}"${q.a.includes(oi)?' checked':''} style="width:20px;height:20px"> верный</label>`}
     <input class="inp" data-topt="${qi}:${oi}" value="${esc(o)}" placeholder="Вариант ${oi+1}" style="margin:0;flex:1">
     <button class="btn ghost" type="button" data-todel="${qi}:${oi}" title="Удалить вариант" style="min-height:36px;padding:4px 10px;flex:none"${q.o.length<=2?' disabled':''}>✕</button></div>`).join('')+(q.o.length<12?`<button class="more" type="button" data-toadd="${qi}" style="margin:6px 0 0">+ вариант</button>`:'');
   return `<div class="box"><h3>${C.edId?'Изменить тест':'Новый тест'}</h3>
@@ -770,7 +771,7 @@ function renderEditor(){const t=C.ed;
     <select data-tqt="${qi}" style="min-height:36px">${Object.entries(QT).map(([k,v])=>`<option value="${k}"${q.t===k?' selected':''}>${v}</option>`).join('')}</select>
     <button class="btn ghost" type="button" data-tqup="${qi}" style="min-height:36px;padding:4px 10px"${qi?'':' disabled'}>↑</button><button class="btn ghost" type="button" data-tqdn="${qi}" style="min-height:36px;padding:4px 10px"${qi<t.qs.length-1?'':' disabled'}>↓</button>
     <button class="btn ghost" type="button" data-tqdel="${qi}" style="min-height:36px;padding:4px 10px">Удалить вопрос</button></span></div>
-    <textarea class="qtxt" data-tq="${qi}" maxlength="600" placeholder="Текст вопроса" style="min-height:70px;margin:8px 0">${esc(q.q)}</textarea>${opts(q,qi)}</div>`).join('')}
+    <textarea class="qtxt" data-tq="${qi}" maxlength="600" placeholder="Текст вопроса" style="min-height:70px;margin:8px 0">${esc(q.q)}</textarea>${q.t==='order'?'<p class="meta">Расставь пункты стрелками в правильном порядке сверху вниз. Курсанту они покажутся вперемешку.</p>':q.t==='many'?'<p class="meta">Отметь квадратиками все верные варианты: засчитывается только полностью верный набор.</p>':q.t==='one'?'<p class="meta">Отметь один верный вариант.</p>':''}${opts(q,qi)}</div>`).join('')}
   <div class="erow"><button class="btn ghost" type="button" data-tqadd="1">+ Добавить вопрос</button></div>
   <div class="msg err" role="alert">${esc(C.terr)}</div>
   <div class="erow" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn" type="button" data-tsave="1"${C.busy?' disabled':''}>${C.busy?'Сохраняю…':'Сохранить тест'}</button><button class="btn ghost" type="button" data-tcancel="1">Отмена</button></div>`}
@@ -785,7 +786,7 @@ $('#cmd').addEventListener('change',e=>{const el=e.target,t=C.ed;if(!t)return;co
   else if(d.tqt!==undefined){const q=t.qs[+d.tqt];q.t=el.value;if(q.t==='text'){q.o=[];q.a=[]}else{if(q.o.length<2)q.o=['',''];q.a=q.t==='order'?q.o.map((_,i)=>i):q.t==='one'?[q.a[0]??0]:q.a.filter(x=>x<q.o.length)}keepY(renderCmd)}});
 $('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,t=C.ed;
   if(d.tnew){C.ed={title:'',dept:C.tdepts[0],time:15,pass:80,n:0,qs:[newQ()]};C.edId='';C.terr='';C.tmsg='';renderCmd();scrollTo(0,0)}
-  else if(d.tedit){const x=C.tl.find(z=>z.id===d.tedit);C.ed=JSON.parse(JSON.stringify({title:x.title,dept:x.dept,time:x.time,pass:x.pass,n:x.n||0,qs:x.qs.map(q=>({...q,a:q.a||[]}))}));C.edId=x.id;C.terr='';C.tmsg='';renderCmd();scrollTo(0,0)}
+  else if(d.tedit){const x=C.tl.find(z=>z.id===d.tedit);C.ed=JSON.parse(JSON.stringify({title:x.title,dept:x.dept,time:x.time,pass:x.pass,n:x.n||0,qs:x.qs.map(q=>ordNorm({...q,o:[...q.o],a:[...(q.a||[])]}))}));C.edId=x.id;C.terr='';C.tmsg='';renderCmd();scrollTo(0,0)}
   else if(d.tdel){const x=C.tl.find(z=>z.id===d.tdel);if(!confirm('Удалить тест «'+x.title+'»? Восстановить его будет нельзя.'))return;try{await api('/api/tests',{pass:C.pass,op:'del',id:x.id});C.tmsg='Тест «'+x.title+'» удалён';loadTests();loadCat()}catch(err){C.terr=err.message;renderCmd()}}
   else if(d.tcancel){C.ed=null;C.terr='';renderCmd()}
   else if(!t)return;
@@ -793,8 +794,9 @@ $('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');
   else if(d.tqdel!==undefined){if(t.qs.length<=1){C.terr='В тесте должен остаться хотя бы один вопрос';keepY(renderCmd);return}t.qs.splice(+d.tqdel,1);keepY(renderCmd)}
   else if(d.tqup!==undefined){const i=+d.tqup;[t.qs[i-1],t.qs[i]]=[t.qs[i],t.qs[i-1]];keepY(renderCmd)}
   else if(d.tqdn!==undefined){const i=+d.tqdn;[t.qs[i+1],t.qs[i]]=[t.qs[i],t.qs[i+1]];keepY(renderCmd)}
+  else if(d.toup||d.todn){const[qi,oi]=(d.toup||d.todn).split(':').map(Number);const q=t.qs[qi];const j=d.toup?oi-1:oi+1;[q.o[oi],q.o[j]]=[q.o[j],q.o[oi]];q.a=q.o.map((_,i)=>i);keepY(renderCmd)}
   else if(d.toadd!==undefined){const q=t.qs[+d.toadd];q.o.push('');if(q.t==='order')q.a.push(q.o.length-1);keepY(renderCmd)}
-  else if(d.todel){const[qi,oi]=d.todel.split(':').map(Number);const q=t.qs[qi];q.o.splice(oi,1);q.a=q.t==='order'?q.a.filter(x=>x!==oi).map(x=>x>oi?x-1:x):q.a.filter(x=>x!==oi).map(x=>x>oi?x-1:x);if(q.t==='one'&&!q.a.length)q.a=[0];keepY(renderCmd)}
+  else if(d.todel){const[qi,oi]=d.todel.split(':').map(Number);const q=t.qs[qi];q.o.splice(oi,1);q.a=q.t==='order'?q.o.map((_,i)=>i):q.a.filter(x=>x!==oi).map(x=>x>oi?x-1:x);if(q.t==='one'&&!q.a.length)q.a=[0];keepY(renderCmd)}
   else if(d.tsave){C.busy=true;C.terr='';renderCmd();try{const r=await api('/api/tests',{pass:C.pass,op:'save',id:C.edId,test:t});C.tmsg='Тест «'+t.title+'» сохранён';C.ed=null;C.busy=false;loadTests();loadCat()}catch(err){C.busy=false;C.terr=err.message;keepY(renderCmd)}}
 });
 
