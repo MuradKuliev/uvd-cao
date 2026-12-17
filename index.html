@@ -633,7 +633,7 @@ const I={pass:'',dept:'',name:'',tests:[],code:null,res:null,err:'',busy:false,b
 function renderInstr(){
   const box=$('#instr');
   if(!I.dept){box.innerHTML=`<h2>Кабинет инструктора</h2><p class="meta">Вход по паролю отдела. Здесь выдаются одноразовые коды на экзамен и видны результаты курсантов. Пароль не сохраняется: после закрытия вкладки нужно войти снова.</p>
-    <form id="ilogin" style="max-width:420px"><label class="meta" for="ipass">Пароль отдела</label><input id="ipass" type="password" class="inp" autocomplete="current-password" required>
+    <form id="ilogin" style="max-width:420px"><label class="meta" for="ipass">Личный код инструктора</label><input id="ipass" type="password" class="inp" autocomplete="current-password" required>
     <div class="erow"><button class="btn" type="submit"${I.busy?' disabled':''}>${I.busy?'Вход…':'Войти'}</button></div><div class="msg err" role="alert">${esc(I.err)}</div></form>`;return}
   const res=I.res;
   box.innerHTML=`<h2>Кабинет инструктора</h2><p class="meta">Отдел: <b>${esc(I.name)}</b>${I.me?` · Инструктор: <b>${esc(I.me)}</b>`:''} · <button class="more" type="button" data-out="1" style="margin:0;padding:4px 10px">Выйти</button></p>
@@ -804,7 +804,7 @@ $('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');
 async function loadIns(){C.ic=null;C.icErr='';renderCmd();if(cAll()&&!C.icDep){C.ic=[];renderCmd();return}try{C.ic=(await api('/api/icodes',{pass:C.pass,op:'list',dept:C.icDep})).list}catch(e){C.icErr=e.message;C.ic=[]}renderCmd()}
 function renderIns(){
   const depSel=cAll()?`<label class="meta">Подразделение <select id="icdep"><option value="">— выбери —</option>${['akademiya','orls','osb','grom','pps','ugro'].map(k=>`<option value="${k}"${C.icDep===k?' selected':''}>${DEPN[k]}</option>`).join('')}</select></label>`:'';
-  return `<div class="box"><h3>Личные коды инструкторов</h3><p class="meta">У каждого инструктора свой код входа в кабинет инструктора. В коде зашито его имя: оно само подставляется в «Кто выдал» и в результаты. Ушёл человек — удали его код, и войти по нему больше нельзя. Общий пароль отдела продолжает работать.</p>
+  return `<div class="box"><h3>Личные коды инструкторов</h3><p class="meta">У каждого инструктора свой код входа в кабинет инструктора. В коде зашито его имя: оно само подставляется в «Кто выдал» и в результаты. Ушёл человек — удали его код, и войти по нему больше нельзя.</p>
   ${depSel}
   ${cAll()&&!C.icDep?'':`<form id="icadd" class="erow" style="margin-top:10px"><input id="icname" class="inp" placeholder="Имя Фамилия инструктора" maxlength="60" style="max-width:280px;margin:0" required><button class="btn" type="submit">Выдать код</button></form>
   ${C.icNew?`<div class="box" style="margin-top:12px;border-color:var(--blue)"><div class="meta">Код для <b>${esc(C.icNew.name)}</b>. Он показывается <b>один раз</b>: скопируй и отправь инструктору в личку.</div><div class="bigcode">${esc(C.icNew.code)}</div><button class="btn ghost" type="button" data-iccopy="1">Скопировать код</button> <span id="icc" class="meta"></span></div>`:''}
