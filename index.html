@@ -683,7 +683,7 @@ $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button'
 /* командирам: статистика подразделения */
 const C={pass:'',name:'',who:'',err:'',busy:false,res:null,wk:0,dep:'all',per:'week',cds:null,hist:null,hstat:'',herr:'',tab:'st',tl:null,tdepts:[],ed:null,edId:'',terr:'',tmsg:'',ic:null,icDep:'',icNew:null,icErr:'',cc:null,ccNew:null,ccErr:'',me:'',role:''};
 const cAll=()=>C.who==='admin'||C.who==='cmd_all';
-const DEPN={akademiya:'Академия',orls:'ОРЛС',osb:'ОСБ',grom:'ОСН «Гром»',pps:'ППС',ugro:'УГРО',admin:'Администратор'};
+const DEPN={uvd:'Руководство УВД',akademiya:'Академия',orls:'ОРЛС',osb:'ОСБ',grom:'ОСН «Гром»',pps:'ППС',ugro:'УГРО',admin:'Администратор'};
 function perRange(off){if(C.per==='week')return weekRange(off);const d=new Date();d.setHours(0,0,0,0);d.setDate(1);d.setMonth(d.getMonth()+off);const e=new Date(d);e.setMonth(e.getMonth()+1);return[d.getTime(),e.getTime()-1]}
 function perLabel(a,b){return C.per==='week'?`Неделя ${dm(a)} – ${dm(b)}`:new Date(a).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}
 function weekRange(off){const d=new Date();d.setHours(0,0,0,0);const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd+off*7);const a=d.getTime();const e=new Date(d);e.setDate(e.getDate()+7);return[a,e.getTime()-1]}
@@ -822,11 +822,11 @@ $('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');
 /* руководству УВД: личные коды начальников и заместителей подразделений */
 async function loadCC(){C.cc=null;C.ccErr='';renderCmd();try{C.cc=(await api('/api/ccodes',{pass:C.pass,op:'list'})).list}catch(e){C.ccErr=e.message;C.cc=[]}renderCmd()}
 function renderCC(){
-  const deps=['akademiya','orls','osb','grom','pps','ugro'];
+  const deps=['uvd','akademiya','orls','osb','grom','pps','ugro'];const opts=C.who==='admin'?deps:deps.slice(1);
   const rows=(C.cc||[]).slice().sort((a,b)=>deps.indexOf(a.dept)-deps.indexOf(b.dept)||(a.role===b.role?0:a.role==='Начальник'?-1:1));
   return `<div class="box"><h3>Коды начальников и заместителей подразделений</h3><p class="meta">Начальник и заместители начальника УВД выдают здесь личные коды руководителям подразделений. По коду человек входит в раздел «Командирам» своего подразделения: статистика, тесты, коды инструкторов. Его имя и должность видны в кабинете. Сняли с должности — удали код, и войти по нему больше нельзя.</p>
   <form id="ccadd" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-  <select id="ccdep" class="inp" style="max-width:200px;margin:0" required><option value="">Подразделение</option>${deps.map(k=>`<option value="${k}">${DEPN[k]}</option>`).join('')}</select>
+  <select id="ccdep" class="inp" style="max-width:200px;margin:0" required><option value="">Подразделение</option>${opts.map(k=>`<option value="${k}">${DEPN[k]}</option>`).join('')}</select>
   <select id="ccrole" class="inp" style="max-width:180px;margin:0"><option value="nach">Начальник</option><option value="zam">Заместитель</option></select>
   <input id="ccname" class="inp" placeholder="Имя Фамилия" maxlength="60" style="max-width:240px;margin:0" required><button class="btn" type="submit">Выдать код</button></form>
   ${C.ccNew?`<div class="box" style="margin-top:12px;border-color:var(--blue)"><div class="meta">Код для <b>${esc(C.ccNew.name)}</b> (${esc(C.ccNew.role)}, ${esc(DEPN[C.ccNew.dept]||'')}). Он показывается <b>один раз</b>: скопируй и отправь в личку.</div><div class="bigcode">${esc(C.ccNew.code)}</div><button class="btn ghost" type="button" data-cccopy="1">Скопировать код</button> <span id="ccc" class="meta"></span></div>`:''}
