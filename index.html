@@ -681,7 +681,7 @@ $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button'
 
 
 /* командирам: статистика подразделения */
-const C={pass:'',name:'',who:'',err:'',busy:false,res:null,wk:0,dep:'all',per:'week',cds:null,hist:null,hstat:'',herr:'',tab:'st',tl:null,tdepts:[],ed:null,edId:'',terr:'',tmsg:'',ic:null,icDep:'',icNew:null,icErr:''};
+const C={pass:'',name:'',who:'',err:'',busy:false,res:null,wk:0,dep:'all',per:'week',cds:null,hist:null,hstat:'',herr:'',tab:'st',tl:null,tdepts:[],ed:null,edId:'',terr:'',tmsg:'',ic:null,icDep:'',icNew:null,icErr:'',cc:null,ccNew:null,ccErr:'',me:'',role:''};
 const cAll=()=>C.who==='admin'||C.who==='cmd_all';
 const DEPN={akademiya:'Академия',orls:'ОРЛС',osb:'ОСБ',grom:'ОСН «Гром»',pps:'ППС',ugro:'УГРО',admin:'Администратор'};
 function perRange(off){if(C.per==='week')return weekRange(off);const d=new Date();d.setHours(0,0,0,0);d.setDate(1);d.setMonth(d.getMonth()+off);const e=new Date(d);e.setMonth(e.getMonth()+1);return[d.getTime(),e.getTime()-1]}
@@ -702,13 +702,14 @@ function cmdReport(rows,st,a,b){const L=[`Отчёт по экзаменам${C.
   return L.join('\n')}
 function renderCmd(){
   const box=$('#cmd');
-  if(!C.who){box.innerHTML=`<h2>Командирам</h2><p class="meta">Раздел для командиров подразделений и их заместителей: статистика экзаменов за неделю для еженедельного отчёта. Вход по паролю командования подразделения. Пароль не сохраняется.</p>
-    <form id="clogin" style="max-width:420px"><label class="meta" for="cpass">Пароль командования</label><input id="cpass" type="password" class="inp" autocomplete="current-password" required>
+  if(!C.who){box.innerHTML=`<h2>Командирам</h2><p class="meta">Раздел для начальников подразделений и их заместителей: статистика экзаменов, тесты и коды инструкторов. Вход по личному коду, который выдаёт начальник или заместитель начальника УВД. Руководство УВД входит по своему паролю. Код не сохраняется.</p>
+    <form id="clogin" style="max-width:420px"><label class="meta" for="cpass">Личный код или пароль руководства</label><input id="cpass" type="password" class="inp" autocomplete="current-password" required>
     <div class="erow"><button class="btn" type="submit"${C.busy?' disabled':''}>${C.busy?'Вход…':'Войти'}</button></div><div class="msg err" role="alert">${esc(C.err)}</div></form>`;return}
-  const head=`<h2>Командирам</h2><p class="meta">${esc(C.name)} · <button class="more" type="button" data-cout="1" style="margin:0;padding:4px 10px">Выйти</button></p>
-  <div class="seg ctabs" style="margin:0 0 16px;max-width:620px"><button type="button" data-ctab="st"${C.tab==='st'?' aria-pressed="true"':''}>Статистика</button><button type="button" data-ctab="tests"${C.tab==='tests'?' aria-pressed="true"':''}>Тесты</button><button type="button" data-ctab="ins"${C.tab==='ins'?' aria-pressed="true"':''}>Инструкторы</button></div>`;
+  const head=`<h2>Командирам</h2><p class="meta">${C.me?`<b>${esc(C.me)}</b>${C.role?' · '+esc(C.role):''} · `:''}${esc(C.name)} · <button class="more" type="button" data-cout="1" style="margin:0;padding:4px 10px">Выйти</button></p>
+  <div class="seg ctabs" style="margin:0 0 16px;max-width:780px"><button type="button" data-ctab="st"${C.tab==='st'?' aria-pressed="true"':''}>Статистика</button><button type="button" data-ctab="tests"${C.tab==='tests'?' aria-pressed="true"':''}>Тесты</button><button type="button" data-ctab="ins"${C.tab==='ins'?' aria-pressed="true"':''}>Инструкторы</button>${cAll()?`<button type="button" data-ctab="cc"${C.tab==='cc'?' aria-pressed="true"':''}>Командиры</button>`:''}</div>`;
   if(C.tab==='tests'){box.innerHTML=head+renderTests();return}
   if(C.tab==='ins'){box.innerHTML=head+renderIns();return}
+  if(C.tab==='cc'){box.innerHTML=head+renderCC();return}
   const [a,b]=perRange(C.wk),[pa,pb]=perRange(C.wk-1),pw=C.per==='week'?'неделю':'месяц';
   let all=C.res||[];if(C.dep!=='all')all=all.filter(r=>r.dept===C.dep||(C.dep==='orls'&&r.dept==='akademiya'));
   const rows=all.filter(r=>r.at>=a&&r.at<=b),prev=all.filter(r=>r.at>=pa&&r.at<=pb);
@@ -818,14 +819,34 @@ $('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');
   else if(b.dataset.icdel){const x=C.ic.find(z=>z.id===b.dataset.icdel);if(!confirm('Удалить код инструктора '+x.name+'? Он больше не сможет войти по нему.'))return;
     try{C.ic=(await api('/api/icodes',{pass:C.pass,op:'del',id:x.id,dept:C.icDep})).list;C.icNew=null}catch(err){C.icErr=err.message}renderCmd()}});
 
+/* руководству УВД: личные коды начальников и заместителей подразделений */
+async function loadCC(){C.cc=null;C.ccErr='';renderCmd();try{C.cc=(await api('/api/ccodes',{pass:C.pass,op:'list'})).list}catch(e){C.ccErr=e.message;C.cc=[]}renderCmd()}
+function renderCC(){
+  const deps=['akademiya','orls','osb','grom','pps','ugro'];
+  const rows=(C.cc||[]).slice().sort((a,b)=>deps.indexOf(a.dept)-deps.indexOf(b.dept)||(a.role===b.role?0:a.role==='Начальник'?-1:1));
+  return `<div class="box"><h3>Коды начальников и заместителей подразделений</h3><p class="meta">Начальник и заместители начальника УВД выдают здесь личные коды руководителям подразделений. По коду человек входит в раздел «Командирам» своего подразделения: статистика, тесты, коды инструкторов. Его имя и должность видны в кабинете. Сняли с должности — удали код, и войти по нему больше нельзя.</p>
+  <form id="ccadd" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+  <select id="ccdep" class="inp" style="max-width:200px;margin:0" required><option value="">Подразделение</option>${deps.map(k=>`<option value="${k}">${DEPN[k]}</option>`).join('')}</select>
+  <select id="ccrole" class="inp" style="max-width:180px;margin:0"><option value="nach">Начальник</option><option value="zam">Заместитель</option></select>
+  <input id="ccname" class="inp" placeholder="Имя Фамилия" maxlength="60" style="max-width:240px;margin:0" required><button class="btn" type="submit">Выдать код</button></form>
+  ${C.ccNew?`<div class="box" style="margin-top:12px;border-color:var(--blue)"><div class="meta">Код для <b>${esc(C.ccNew.name)}</b> (${esc(C.ccNew.role)}, ${esc(DEPN[C.ccNew.dept]||'')}). Он показывается <b>один раз</b>: скопируй и отправь в личку.</div><div class="bigcode">${esc(C.ccNew.code)}</div><button class="btn ghost" type="button" data-cccopy="1">Скопировать код</button> <span id="ccc" class="meta"></span></div>`:''}
+  <div class="msg err" role="alert">${esc(C.ccErr)}</div>
+  ${C.cc===null?'<p class="meta">Загрузка…</p>':rows.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Подразделение</th><th>Должность</th><th>Кто</th><th>Код выдан</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(DEPN[x.dept]||x.dept)}</td><td>${esc(x.role)}</td><td><b>${esc(x.name)}</b></td><td>${new Date(x.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td><button class="btn ghost" type="button" data-ccdel="${esc(x.id)}" style="min-height:36px;padding:4px 12px">Удалить код</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Кодов пока нет.</p>'}</div>`}
+$('#cmd').addEventListener('submit',async e=>{if(e.target.id!=='ccadd')return;e.preventDefault();C.ccErr='';
+  try{const j=await api('/api/ccodes',{pass:C.pass,op:'add',dept:$('#ccdep').value,role:$('#ccrole').value,name:$('#ccname').value.trim()});const x=j.list.find(z=>z.id===j.id)||{};C.ccNew={name:j.name,code:j.code,role:x.role||'',dept:x.dept||''};C.cc=j.list}catch(err){C.ccErr=err.message}renderCmd()});
+$('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.cccopy){navigator.clipboard?.writeText(C.ccNew.code).then(()=>$('#ccc').textContent='Скопировано').catch(()=>{})}
+  else if(b.dataset.ccdel){const x=C.cc.find(z=>z.id===b.dataset.ccdel);if(!confirm('Удалить код: '+x.name+' ('+x.role+', '+(DEPN[x.dept]||'')+')? Он больше не сможет войти.'))return;
+    try{C.cc=(await api('/api/ccodes',{pass:C.pass,op:'del',id:x.id})).list;C.ccNew=null}catch(err){C.ccErr=err.message}renderCmd()}});
+
 async function loadCds(){try{C.cds=(await api('/api/cd',{pass:C.pass})).list}catch(e){C.cds=[]}renderCmd()}
 async function loadCmd(){C.res=null;C.err='';renderCmd();loadCds();const[a]=perRange(C.wk-1),[,b]=perRange(C.wk);
   try{C.res=(await api('/api/stats',{pass:C.pass,from:a,to:b})).results}catch(e){C.err=e.message;C.res=[]}renderCmd()}
 $('#cmd').addEventListener('submit',async e=>{if(e.target.id!=='clogin')return;e.preventDefault();C.busy=true;C.err='';const p=$('#cpass').value;renderCmd();
-  try{const j=await api('/api/stats',{pass:p,info:1});Object.assign(C,{pass:p,who:j.who,name:j.name,busy:false,wk:0,dep:'all'});loadCmd()}catch(err){C.err=err.message;C.busy=false;renderCmd()}});
+  try{const j=await api('/api/stats',{pass:p,info:1});Object.assign(C,{pass:p,who:j.who,name:j.name,me:j.me||'',role:j.role||'',busy:false,wk:0,dep:'all'});loadCmd()}catch(err){C.err=err.message;C.busy=false;renderCmd()}});
 $('#cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.cout){Object.assign(C,{pass:'',who:'',name:'',res:null,err:'',cds:null,hist:null,hstat:'',herr:'',tab:'st',tl:null,ed:null,ic:null,icNew:null});renderCmd()}
-  else if(b.dataset.ctab){C.tab=b.dataset.ctab;if(C.tab==='tests'&&!C.tl)loadTests();if(C.tab==='ins'&&!C.ic)loadIns();renderCmd()}
+  if(b.dataset.cout){Object.assign(C,{pass:'',who:'',name:'',res:null,err:'',cds:null,hist:null,hstat:'',herr:'',tab:'st',tl:null,ed:null,ic:null,icNew:null,cc:null,ccNew:null,me:'',role:''});renderCmd()}
+  else if(b.dataset.ctab){C.tab=b.dataset.ctab;if(C.tab==='tests'&&!C.tl)loadTests();if(C.tab==='ins'&&!C.ic)loadIns();if(C.tab==='cc'&&!C.cc)loadCC();renderCmd()}
   else if(b.dataset.wk!==undefined){C.wk=b.dataset.wk==='0'?0:Math.min(0,C.wk+Number(b.dataset.wk));loadCmd()}
   else if(b.dataset.cload)loadCmd();
   else if(b.dataset.per){if(C.per!==b.dataset.per){C.per=b.dataset.per;C.wk=0;loadCmd()}}
