@@ -865,15 +865,16 @@ $('#cmd').addEventListener('change',e=>{if(e.target.id==='cdep'){C.dep=e.target.
 const POSTS=['ЦГБ 3','Баларды','Холл','Передние ворота','Задние ворота','Дежурные'];
 const RANKS=['Рядовой','Младший сержант','Сержант','Старший сержант','Старшина','Прапорщик','Старший прапорщик'];
 const STEP=620000;
-const PWITH={pps:'ППС',grom:'ОСН «Гром»',orls:'ОРЛС'};
+const PWITH={pps:'ППС',grom:'ОСН «Гром»',orls:'ОРЛС',usil:'Усиленный патруль'};
+const isUsil=()=>P.with==='usil',pLbl=k=>k==='usil'?PWITH[k]:'С сотрудником '+PWITH[k];
 const P={mode:'post',with:'pps',post:POSTS[0],dur:30,crew:1,rank:'Рядовой',fam:'',code:'1',cnt:1,run:false,ended:false,start:0,end:0,next:0,due:false,last:0};
 try{const sv=JSON.parse(localStorage.getItem('uvd_post')||'{}');if(RANKS.includes(sv.rank))P.rank=sv.rank;if(sv.fam)P.fam=sv.fam}catch(e){}
 function saveMe(){try{localStorage.setItem('uvd_post',JSON.stringify({rank:P.rank,fam:P.fam}))}catch(e){}}
 let pTick=null,wake=null,actx=null;
 const who=()=>`Докладывает ${P.rank} ${P.fam||'Фамилия'}`;
-const isPat=()=>P.mode==='patrol',patName=()=>`Патруль с сотрудником ${PWITH[P.with]}`,place=()=>isPat()?patName():`пост ${P.post}`;
+const isPat=()=>P.mode==='patrol',patName=()=>isUsil()?'Усиленный патруль':`Патруль с сотрудником ${PWITH[P.with]}`,place=()=>isPat()?patName():`пост ${P.post}`;
 const PTXT={
-  on:()=>isPat()?`${who()} | Заступил в патруль с сотрудником ${PWITH[P.with]} | Состав: ${P.crew} | Код: ${P.code} | Доклад окончен.`:`${who()} | Заступил на пост ${P.post} | Состав: ${P.crew} | Код: ${P.code} | Доклад окончен.`,
+  on:()=>isPat()?`${who()} | ${isUsil()?'Заступил в усиленный патруль':'Заступил в патруль с сотрудником '+PWITH[P.with]} | Состав: ${P.crew} | Код: ${P.code} | Доклад окончен.`:`${who()} | Заступил на пост ${P.post} | Состав: ${P.crew} | Код: ${P.code} | Доклад окончен.`,
   rep:()=>`${who()} | ${isPat()?patName():'Пост '+P.post} | Состав: ${P.crew} | ${P.cnt*10} минут | Код: ${P.code} | Доклад окончен.`,
   off:()=>isPat()?`${who()} | ${patName()} окончен | Код: ${P.code} | Доклад окончен.`:`${who()} | Пост ${P.post} сдал | Код: ${P.code} | Доклад окончен.`,
 };
@@ -891,7 +892,7 @@ function renderPost(){
   if(P.ended){renderEnded();return}
   if(!P.run){box.innerHTML=`<h2>Пост: напоминалка и доклады</h2><p class="meta">Выбери звание, фамилию, пост, срок, состав и код. Сайт соберёт доклады по форме, а каждые 10 минут включит сирену, чтобы не пропустить доклад в рацию. Держи вкладку открытой и экран включённым: в фоне браузер звук не воспроизводит.</p>
     <div class="seg" style="margin-bottom:12px"><button type="button" data-pmode="post" aria-pressed="${!isPat()}">Пост</button><button type="button" data-pmode="patrol" aria-pressed="${isPat()}">Патруль</button></div>
-    <div class="frm">${isPat()?`<label>Патруль с сотрудником<select id="pwith">${Object.entries(PWITH).map(([k,v])=>`<option value="${k}"${P.with===k?' selected':''}>${esc(v)}</option>`).join('')}</select></label>`:`<label>Пост<select id="ppost">${POSTS.map(p=>`<option${p===P.post?' selected':''}>${esc(p)}</option>`).join('')}</select></label>`}
+    <div class="frm">${isPat()?`<label>Вид патруля<select id="pwith">${Object.keys(PWITH).map(k=>`<option value="${k}"${P.with===k?' selected':''}>${esc(pLbl(k))}</option>`).join('')}</select></label>`:`<label>Пост<select id="ppost">${POSTS.map(p=>`<option${p===P.post?' selected':''}>${esc(p)}</option>`).join('')}</select></label>`}
     <label>Звание<select id="prank">${RANKS.map(r=>`<option${r===P.rank?' selected':''}>${esc(r)}</option>`).join('')}</select></label>
     <label>Фамилия<input id="pfam" value="${esc(P.fam)}" placeholder="Иванов" autocomplete="off"></label></div>
     <div class="meta">${isPat()?'Срок патруля':'Срок на посту'}</div><div class="seg" id="pdur">${[30,60,90,120].map(m=>`<button type="button" data-dur="${m}" aria-pressed="${P.dur===m}">${m} мин${m===90?'':''}</button>`).join('')}</div>
