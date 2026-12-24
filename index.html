@@ -367,7 +367,8 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .scols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.scol{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px}.scol h3{font-size:18px;color:#fff;margin-bottom:8px}.scol ul{padding-left:18px;display:grid;gap:6px;color:#d7e2f7;font-size:15.5px;line-height:1.4}
 .srows{width:100%;border-collapse:collapse;font-size:16px}.srows td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top}.srows td:first-child{font-weight:800;color:#fff;white-space:nowrap;width:1%}
 .slide.accent{background:linear-gradient(160deg,#1550a8,#0b2b5c)}
-.slide.cover{justify-content:center}.slide.cover h2{font-size:clamp(32px,5vw,58px)}.slide.cover img{width:110px;margin-bottom:16px}
+.slide.cover{justify-content:center}.slide.cover h2{font-size:clamp(32px,5vw,58px)}.slide.cover img{width:110px;margin-bottom:16px}.slide.cover img.lg2{width:auto;height:150px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.simgs{display:grid;gap:12px;margin:4px 0 16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.simgs.n1{max-width:620px}.simgs figure{margin:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden}.simgs img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:#071226}.simgs figcaption{padding:8px 12px;font-size:14px;color:#c9d6f0;font-weight:600}
 .snav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.snav span{color:var(--mute);font-weight:700}
 .snum{position:absolute;right:22px;top:18px;color:#8fb6ff;font-weight:800;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin:14px 0}
@@ -980,12 +981,13 @@ function renderDep(id){
   </div><div>
     <div class="box"><h3>Экзамены отдела</h3>${(d.ex=catEx(id,d),d.ex).length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p><button class="btn" type="button" data-exam="${x.k}" data-title="${esc(x.t)}">Сдать экзамен</button></div>`).join('')+'<p class="meta">Нужен одноразовый код от инструктора отдела.</p>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
     <div class="box"><h3>Важно знать</h3><ul>${d.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-  </div></div>${id==='akademiya'?'<div class="box" style="margin-top:18px"><h3>Лекции</h3><p class="meta">Учебные презентации для курсантов. Листай стрелками ← →, свайпом или кнопками.</p><div class="lgrid" id="aklek"><p class="meta">Загрузка…</p></div></div>':''}`;
-  if(id==='akademiya')lekCards();
+  </div></div><div class="box" id="aklekbox" style="margin-top:18px"><h3>Лекции</h3><p class="meta">Учебные презентации ${id==='akademiya'?'для курсантов':'отдела'}. Листай стрелками ← →, свайпом или кнопками.</p><div class="lgrid" id="aklek"><p class="meta">Загрузка…</p></div></div>`;
+  lekCards(id);
 }
-async function lekCards(){
+async function lekCards(id){
   if(!LEK){try{LEK=await (await fetch('lectures.json')).json()}catch(e){const g=$('#aklek');if(g)g.innerHTML='<p class="meta">Не удалось загрузить лекции.</p>';return}}
-  const g=$('#aklek');if(g)g.innerHTML=LEK.map(l=>`<a class="lcard" href="#lek-${l.id}"><b class="tg">${esc(l.tag)}</b><strong>${esc(l.title)}</strong><span>${esc(l.sub)}</span><small>${l.slides.length+1} слайдов · открыть →</small></a>`).join('');
+  const my=LEK.filter(l=>(l.dept||'akademiya')===id);if(!my.length){const b=$('#aklekbox');if(b)b.remove();return}
+  const g=$('#aklek');if(g)g.innerHTML=my.map(l=>`<a class="lcard" href="#lek-${l.id}"><b class="tg">${esc(l.tag)}</b><strong>${esc(l.title)}</strong><span>${esc(l.sub)}</span><small>${l.slides.length+1} слайдов · открыть →</small></a>`).join('');
 }
 function route(){
   let h=location.hash.slice(1)||'home';const lekId=h.startsWith('lek-')?h.slice(4):null;if(lekId)h='lekcii';else if(h==='lekcii'){location.replace('#akademiya');return}
@@ -1022,19 +1024,20 @@ async function renderLek(id){
   drawSlide(0);
 }
 function slideHTML(L,i){
-  if(i===0)return`<div class="slide cover"><img src="logo.webp" alt=""><div class="sk">Лекция · УВД по ЦАО</div><h2>${esc(L.title)}</h2><div class="ss">${esc(L.sub)}</div></div>`;
+  if(i===0)return`<div class="slide cover"><img src="${esc(L.logo||'logo.webp')}" alt=""${L.logo?' class="lg2"':''}><div class="sk">Лекция · ${esc(L.dept?L.tag:'УВД по ЦАО')}</div><h2>${esc(L.title)}</h2><div class="ss">${esc(L.sub)}</div></div>`;
   const s=L.slides[i-1];let h='';
   if(s.lead)h+=`<p class="lead">${esc(s.lead)}</p>`;
   if(s.cards)h+=`<div class="scards">${s.cards.map(c=>`<div class="scard">${c.b?`<i>${esc(c.b)}</i>`:''}<b>${esc(c.h)}</b>${c.p?`<span>${esc(c.p)}</span>`:''}</div>`).join('')}</div>`;
   if(s.list)h+=`<ul class="slist${s.num?' num':''}">${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   if(s.steps)h+=`<div class="ssteps">${s.steps.map((c,j)=>`<div class="sstep"><em>${j+1}</em><div><b>${esc(c.h)}</b>${c.p?`<span>${esc(c.p)}</span>`:''}</div></div>`).join('')}</div>`;
   if(s.cols)h+=`<div class="scols">${s.cols.map(c=>`<div class="scol"><h3>${esc(c.h)}</h3><ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  if(s.imgs)h+=`<div class="simgs n${s.imgs.length}">${s.imgs.map(m=>`<figure><img src="${esc(m.src)}" alt="${esc(m.cap||'')}" width="${m.w||800}" height="${m.h||500}" loading="lazy">${m.cap?`<figcaption>${esc(m.cap)}</figcaption>`:''}</figure>`).join('')}</div>`;
   if(s.rows)h+=`<table class="srows">${s.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
   return`<div class="slide${s.accent?' accent':''}"><span class="snum">${i+1} / ${L.slides.length+1}</span><div class="sk">${esc(s.k||'')}</div><h2>${esc(s.t)}</h2>${s.s?`<div class="ss">${esc(s.s)}</div>`:''}${h}</div>`;
 }
 function drawSlide(dir){
   const L=LEK.find(x=>x.id===LS.id);if(!L)return;const n=L.slides.length+1;LS.i=Math.max(0,Math.min(n-1,LS.i));
-  $('#lek').innerHTML=`<div class="lv"><div class="lvh"><a href="#akademiya">← Академия · все лекции</a><b>${esc(L.title)}</b></div><div class="lprog"><i style="width:${(LS.i+1)/n*100}%"></i></div><div id="sbox">${slideHTML(L,LS.i)}</div>
+  $('#lek').innerHTML=`<div class="lv"><div class="lvh"><a href="#${L.dept||'akademiya'}">← ${L.dept?esc(L.tag):'Академия'} · все лекции</a><b>${esc(L.title)}</b></div><div class="lprog"><i style="width:${(LS.i+1)/n*100}%"></i></div><div id="sbox">${slideHTML(L,LS.i)}</div>
   <div class="snav"><button class="btn ghost" type="button" data-sl="-1"${LS.i?'':' disabled'}>← Назад</button><span>${LS.i+1} / ${n}</span><button class="btn" type="button" data-sl="1"${LS.i<n-1?'':' disabled'}>${LS.i<n-1?'Далее →':'Конец'}</button></div></div>`;
   if(dir){const el=$('#sbox .slide');el.style.setProperty('--dx',(dir>0?40:-40)+'px');el.classList.add('anim')}
 }
@@ -1078,6 +1081,158 @@ $('#mlog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.mk){$('#q').value=b.dataset.mn;$('#scope').value=b.dataset.mk;if(window.innerWidth<=560)mClose();if(location.hash&&location.hash!=='#home')location.hash='home';else search();setTimeout(()=>$('#results').scrollIntoView({behavior:'smooth'}),80)}});
 setInterval(()=>document.body.classList.toggle('exam-on',typeof E!=='undefined'&&E.st==='run'),700);
 }
+</script>
+<!-- Новогоднее оформление: гирлянда, ёлка, снег с сугробами (1 дек — 20 янв) -->
+<style>
+.top{position:relative;z-index:6}
+.garland{position:absolute;left:0;right:0;top:100%;height:46px;pointer-events:none;overflow:visible}
+.garland svg{display:block;width:100%;height:46px;overflow:visible}
+.garland .wire{fill:none;stroke:#1d2a1f;stroke-width:2;opacity:.85}
+.garland .cap{fill:#3b4a3c}
+.garland .bl{animation:gl 2.4s ease-in-out infinite}
+.garland .bl.c0{fill:#ff4b55;color:#ff4b55}.garland .bl.c1{fill:#ffd35a;color:#ffd35a}.garland .bl.c2{fill:#4be38a;color:#4be38a}.garland .bl.c3{fill:#5fb4ff;color:#5fb4ff}
+@keyframes gl{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor)}50%{opacity:.35;filter:none}}
+.ny-tree{position:absolute;left:max(4px,calc(50% - 920px));bottom:0;height:min(420px,44%);width:auto;aspect-ratio:300/420;z-index:-1;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.ny-tree .orn{animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.55}}
+.ny-tree .lt{animation:gl 1.8s ease-in-out infinite}
+.ny-tree .star{filter:drop-shadow(0 0 8px #ffd35a) drop-shadow(0 0 18px rgba(255,211,90,.7))}
+#nySnow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45}
+body.exam-on #nySnow,body.exam-on .garland{display:none}
+@media (max-width:900px){.ny-tree{opacity:.6;height:min(260px,34%)}}
+@media (max-width:640px){.ny-tree{display:none}}
+@media (prefers-reduced-motion:reduce){.garland .bl,.ny-tree .orn,.ny-tree .lt{animation:none}}
+</style>
+<script>
+(function(){
+const now=new Date(),m=now.getMonth(),d=now.getDate();
+if(!((m===11)||(m===0&&d<=20)))return;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SVGNS='http://www.w3.org/2000/svg';
+/* ---------- Гирлянда ---------- */
+const top=document.querySelector('header.top');
+const gar=document.createElement('div');gar.className='garland';gar.setAttribute('aria-hidden','true');top.appendChild(gar);
+function drawGarland(){
+  const W=top.clientWidth;if(!W)return;const span=W<700?120:170,n=Math.max(2,Math.round(W/span)),sw=W/n,sag=16;
+  let path='',bulbs='',k=0;
+  for(let i=0;i<n;i++){
+    const x0=i*sw,x1=x0+sw,cx=(x0+x1)/2,cy=2+sag*2;
+    path+=`M${x0},2 Q${cx},${cy} ${x1},2 `;
+    const cnt=Math.max(3,Math.round(sw/34));
+    for(let j=1;j<cnt;j++){
+      const t=j/cnt,x=(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,y=(1-t)*(1-t)*2+2*(1-t)*t*cy+t*t*2;
+      const ang=(t-.5)*28,c=k%4,del=((k*0.37)%2.4).toFixed(2);k++;
+      bulbs+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)})"><rect class="cap" x="-2.5" y="0" width="5" height="5" rx="1"/><ellipse class="bl c${c}" cx="0" cy="11" rx="4.6" ry="7" style="animation-delay:-${del}s"/></g>`;
+    }
+  }
+  gar.innerHTML=`<svg viewBox="0 0 ${W} 46" preserveAspectRatio="none"><path class="wire" d="${path}"/>${bulbs}</svg>`;
+}
+drawGarland();
+/* ---------- Ёлка ---------- */
+const hero=document.querySelector('#v-home .hero');
+const TIERS=[[40,150,70],[95,235,100],[160,315,125],[225,390,145]];/* apex y, base y, half width */
+let tree=null;
+if(hero){
+  const greens=['#1f7a46','#1b6d3e','#176236','#13562f'];
+  let s=`<svg class="ny-tree" id="nyTree" viewBox="0 0 300 420" aria-hidden="true"><defs>`;
+  TIERS.forEach((t,i)=>{s+=`<linearGradient id="tg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9a5a"/><stop offset=".55" stop-color="${greens[i]}"/><stop offset="1" stop-color="#0d3f22"/></linearGradient>`});
+  s+=`</defs><rect x="136" y="380" width="28" height="40" rx="4" fill="#5a3a22"/><rect x="136" y="380" width="10" height="40" fill="#6e4a2c"/>`;
+  const orn=[];
+  for(let i=TIERS.length-1;i>=0;i--){
+    const [ay,by,hw]=TIERS[i],sc=8;let p=`M150,${ay} L${150-hw},${by}`;
+    for(let j=0;j<sc;j++){const xa=150-hw+(2*hw)*j/sc,xb=150-hw+(2*hw)*(j+1)/sc;p+=` Q${((xa+xb)/2).toFixed(1)},${by+9} ${xb.toFixed(1)},${by}`}
+    p+=' Z';s+=`<path d="${p}" fill="url(#tg${i})" stroke="#0b3a1f" stroke-width="1.2"/>`;
+    /* гирлянда на ярусе */
+    const gy=by-16,gw=hw*(gy-ay)/(by-ay)*0.92;
+    s+=`<path d="M${150-gw},${gy-8} Q150,${gy+14} ${150+gw},${gy-8}" fill="none" stroke="#e9c979" stroke-width="1.4" opacity=".8"/>`;
+    for(let j=1;j<6;j++){const t=j/6,x=(1-t)*(1-t)*(150-gw)+2*(1-t)*t*150+t*t*(150+gw),y=(1-t)*(1-t)*(gy-8)+2*(1-t)*t*(gy+14)+t*t*(gy-8);
+      s+=`<circle class="lt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${['#ffd35a','#ff6b6b','#7fd6ff','#ffd35a','#9dff9d'][j%5]}" style="color:${['#ffd35a','#ff6b6b','#7fd6ff','#ffd35a','#9dff9d'][j%5]};animation-delay:-${(i*0.5+j*0.33).toFixed(2)}s"/>`}
+    const oc=['#e23b44','#2d7fe0','#f0b429','#d94fd0','#f4f4f4'];
+    for(let j=0;j<3+i;j++){const t=(j+.5)/(3+i),x=150-hw*0.8+t*hw*1.6,y=by-4-((j%2)*10);
+      orn.push(`<g class="orn" style="animation-delay:-${(j*0.7+i).toFixed(1)}s"><line x1="${x.toFixed(1)}" y1="${(y-9).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y-5).toFixed(1)}" stroke="#c9a45c" stroke-width="1"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${oc[(i+j)%5]}"/><circle cx="${(x-2).toFixed(1)}" cy="${(y-2.2).toFixed(1)}" r="1.8" fill="#fff" opacity=".7"/></g>`)}
+  }
+  s+=orn.join('');
+  s+=`<path class="star" d="M150,12 L156.5,29 L174,29.5 L160,40 L165,57 L150,47 L135,57 L140,40 L126,29.5 L143.5,29 Z" fill="#ffd35a" stroke="#c9952c" stroke-width="1"/></svg>`;
+  const k=hero.querySelector('.kreml');k.insertAdjacentHTML('afterend',s);tree=document.getElementById('nyTree');
+}
+if(RM)return;
+/* ---------- Снег ---------- */
+const cv=document.createElement('canvas');cv.id='nySnow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+const ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+size();
+const flakes=[];const N=()=>Math.round(Math.min(220,Math.max(60,W*H/9000)));
+function flake(f,initial){f=f||{};f.z=Math.random();f.r=0.8+f.z*2.6;f.x=Math.random()*W;f.y=initial?Math.random()*H:-10-Math.random()*40;f.vy=0.35+f.z*0.9;f.vx=0;f.ph=Math.random()*6.28;f.a=0.45+f.z*0.5;f.kx=0;f.ky=0;return f}
+for(let i=0;i<N();i++)flakes.push(flake(null,true));
+/* Поверхности, на которых копится снег */
+const COL=2;
+function Surface(get,maxH){this.get=get;this.maxH=maxH;this.h=null;this.n=0}
+Surface.prototype.geo=function(){const g=this.get();if(!g||g.x1-g.x0<20)return null;const n=Math.ceil((g.x1-g.x0)/COL);if(n!==this.n){const old=this.h;this.h=new Float32Array(n);if(old)for(let i=0;i<n;i++)this.h[i]=old[Math.min(old.length-1,Math.round(i*old.length/n))]||0;this.n=n}return g};
+const surfs=[];
+const sf=document.getElementById('sform');
+if(sf)surfs.push(new Surface(()=>{if(sf.offsetParent===null)return null;const r=sf.getBoundingClientRect();if(r.bottom<0||r.top>H)return null;return{x0:r.left+4,x1:r.right-4,y:x=>r.top+0.5,slope:0}},15));
+if(tree){
+  TIERS.forEach((t,i)=>{
+    const [ay,by,hw]=t;let off0=0;if(i>0){const [pay,pby]=TIERS[i-1];off0=hw*(pby-ay)/(by-ay)}
+    for(const side of [-1,1]){
+      surfs.push(new Surface(()=>{if(tree.offsetParent===null)return null;const r=tree.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>H)return null;const s=r.width/300;
+        const xa=150+side*off0,xb=150+side*hw,X0=r.left+Math.min(xa,xb)*s,X1=r.left+Math.max(xa,xb)*s;
+        return{x0:X0,x1:X1,y:x=>{const tx=(x-r.left)/s,off=Math.abs(tx-150);return r.top+(ay+(by-ay)*off/hw)*s},slope:1}},6));
+    }
+  });
+}
+let px=-999,py=-999,pvx=0,pvy=0,plast=0;
+function ptr(x,y){const t=performance.now(),dt=Math.max(8,t-plast);if(plast&&t-plast<120){pvx=(x-px)/dt*16;pvy=(y-py)/dt*16}else{pvx=pvy=0}px=x;py=y;plast=t}
+addEventListener('pointermove',e=>ptr(e.clientX,e.clientY),{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];if(t)ptr(t.clientX,t.clientY)},{passive:true});
+addEventListener('pointerleave',()=>{px=py=-999});
+document.addEventListener('mouseleave',()=>{px=py=-999});
+const puffs=[];
+function land(s,g,x){const i=Math.round((x-g.x0)/COL);const sp=s.slope?3:5;for(let k=-sp;k<=sp;k++){const j=i+k;if(j<0||j>=s.n)continue;s.h[j]=Math.min(s.maxH,s.h[j]+0.8*Math.exp(-k*k/(sp*sp*0.5)))}}
+function relax(s){const h=s.h,n=s.n,lim=s.slope?0.9:1.4;for(let it=0;it<2;it++)for(let i=0;i<n-1;i++){const d=h[i]-h[i+1];if(d>lim){const m=(d-lim)/2;h[i]-=m;h[i+1]+=m}else if(d<-lim){const m=(-d-lim)/2;h[i+1]-=m;h[i]+=m}}
+  const e=Math.min(8,n>>2);for(let i=0;i<e;i++){const cap=s.maxH*(0.35+0.65*i/e);if(h[i]>cap)h[i]=cap;if(h[n-1-i]>cap)h[n-1-i]=cap}}
+function scoop(s,g){if(px<g.x0-10||px>g.x1+10)return;const sp=Math.hypot(pvx,pvy);if(sp<1.2)return;const yy=g.y(px);const i=Math.round((px-g.x0)/COL);const top=yy-(s.h[Math.max(0,Math.min(s.n-1,i))]||0);if(py<top-22||py>yy+10)return;
+  const R=Math.round(16/COL);let took=0;for(let k=-R;k<=R;k++){const j=i+k;if(j<0||j>=s.n)continue;const a=Math.min(s.h[j],0.9*(1-Math.abs(k)/R)*Math.min(4,sp/3));s.h[j]-=a;took+=a}
+  for(let q=0;q<Math.min(6,took*0.6);q++)puffs.push({x:px+(Math.random()-.5)*24,y:top+Math.random()*4,vx:pvx*0.35+(Math.random()-.5)*2,vy:Math.min(-0.5,pvy*0.25)-Math.random()*2,r:1+Math.random()*1.8,life:60+Math.random()*40})}
+let t0=performance.now(),run=true;
+function frame(t){
+  if(!run)return;const dt=Math.min(2.5,(t-t0)/16.67);t0=t;
+  ctx.clearRect(0,0,W,H);
+  const geos=surfs.map(s=>s.geo());
+  /* снежинки */
+  const want=N();while(flakes.length<want)flakes.push(flake());if(flakes.length>want)flakes.length=want;
+  ctx.fillStyle='#fff';
+  for(const f of flakes){
+    f.ph+=0.012*dt;const sway=Math.sin(f.ph)*0.35*(0.4+f.z);
+    const dx=f.x-px,dy=f.y-py,dd=dx*dx+dy*dy;
+    if(dd<110*110){const d=Math.sqrt(dd)||1,fo=(1-d/110)*2.2;f.kx+=dx/d*fo+pvx*0.06*(1-d/110);f.ky+=dy/d*fo*0.6+pvy*0.04*(1-d/110)}
+    f.kx*=0.9;f.ky*=0.9;
+    f.x+=(sway+f.kx)*dt;f.y+=(f.vy+f.ky)*dt;
+    if(f.z>0.35){for(let si=0;si<surfs.length;si++){const g=geos[si];if(!g||f.x<g.x0||f.x>g.x1)continue;const s=surfs[si],i=Math.min(s.n-1,Math.max(0,Math.round((f.x-g.x0)/COL))),ty=g.y(f.x)-s.h[i];
+      if(f.y>=ty-1&&f.y<=ty+f.vy*dt+3){land(s,g,f.x);flake(f);break}}}
+    if(f.y>H+10||f.x<-30||f.x>W+30)flake(f);
+    ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();
+  }
+  /* брызги от сметания */
+  for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.vy+=0.08*dt;p.vx*=0.98;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0||p.y>H){puffs.splice(i,1);continue}ctx.globalAlpha=Math.min(1,p.life/30)*0.9;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;
+  /* сугробы */
+  for(let si=0;si<surfs.length;si++){const g=geos[si];if(!g)continue;const s=surfs[si];relax(s);scoop(s,g);
+    let mx=0;for(let i=0;i<s.n;i++)if(s.h[i]>mx)mx=s.h[i];if(mx<0.3)continue;
+    const n=s.n,X=i=>g.x0+i*COL;
+    ctx.beginPath();ctx.moveTo(X(0)-(s.slope?0:2),g.y(X(0)));
+    for(let i=0;i<n;i++){const x=X(i),hh=s.h[i];ctx.lineTo(x,g.y(x)-hh)}
+    ctx.lineTo(X(n-1)+(s.slope?0:2),g.y(X(n-1)));
+    for(let i=n-1;i>=0;i-=4){const x=X(i);ctx.lineTo(x,g.y(x)+(s.slope?1.2:1.5))}
+    ctx.closePath();
+    const gr=ctx.createLinearGradient(0,g.y(X(0))-s.maxH,0,g.y(X(0))+2);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#dfe9f7');
+    ctx.fillStyle=s.slope?'#f3f8ff':gr;ctx.shadowColor='rgba(10,30,70,.25)';ctx.shadowBlur=4;ctx.shadowOffsetY=1;ctx.fill();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle='#fff'}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){run=false}else if(!run){run=true;t0=performance.now();requestAnimationFrame(frame)}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{size();drawGarland()},120)});
+})();
 </script>
 <script>(function(){var n=document.getElementById("nw");if(n)n.remove()})()</script>
 </body>
