@@ -367,9 +367,19 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .scols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.scol{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px}.scol h3{font-size:18px;color:#fff;margin-bottom:8px}.scol ul{padding-left:18px;display:grid;gap:6px;color:#d7e2f7;font-size:15.5px;line-height:1.4}
 .srows{width:100%;border-collapse:collapse;font-size:16px}.srows td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top}.srows td:first-child{font-weight:800;color:#fff;white-space:nowrap;width:1%}
 .slide.accent{background:linear-gradient(160deg,#1550a8,#0b2b5c)}
-.slide.cover{justify-content:center}.slide.cover h2{font-size:clamp(32px,5vw,58px)}.slide.cover img{width:110px;margin-bottom:16px}.slide.cover img.lg2{width:auto;height:150px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.slide.cover{justify-content:center}.slide.cover h2{font-size:clamp(32px,5vw,58px)}.slide.cover img{width:110px;margin-bottom:16px}.slide.cover img.lg2{width:auto;height:150px;align-self:flex-start;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
 .simgs{display:grid;gap:12px;margin:4px 0 16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.simgs.n1{max-width:620px}.simgs figure{margin:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden}.simgs img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:#071226}.simgs figcaption{padding:8px 12px;font-size:14px;color:#c9d6f0;font-weight:600}
 .snav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.snav span{color:var(--mute);font-weight:700}
+.lvh .lfs{margin-left:auto;min-height:38px;padding:6px 14px;font-size:14px}
+#lek.fs{position:fixed;inset:0;z-index:70;background:#050b18;padding:14px clamp(12px,3vw,40px);overflow:auto;display:flex;flex-direction:column}
+#lek.fs .lv{margin:0;flex:1;display:flex;flex-direction:column;min-height:0}#lek.fs .lvh a{display:none}#lek.fs .lvh b{color:#e8eef8}
+#lek.fs #sbox{flex:1;display:flex;min-height:0}#lek.fs .slide{flex:1;min-height:0;padding:clamp(24px,5vh,64px) clamp(24px,5vw,80px)}
+#lek.fs .slide h2{font-size:clamp(30px,6vh,70px)}#lek.fs .slide.cover h2{font-size:clamp(38px,8vh,92px)}#lek.fs .slide .ss{font-size:clamp(17px,2.6vh,28px)}#lek.fs .slide .lead{font-size:clamp(18px,2.9vh,32px)}
+#lek.fs .slist{font-size:clamp(17px,2.8vh,30px)}#lek.fs .scard b,#lek.fs .sstep b{font-size:clamp(17px,2.6vh,28px)}#lek.fs .scard span,#lek.fs .sstep span,#lek.fs .scol ul{font-size:clamp(15px,2.2vh,24px)}#lek.fs .scol h3{font-size:clamp(18px,2.8vh,30px)}#lek.fs .srows{font-size:clamp(16px,2.6vh,28px)}
+#lek.fs .simgs img{max-height:58vh}#lek.fs .slide.cover img.lg2{height:clamp(120px,24vh,260px)}#lek.fs .snav span{color:#9fb0cc}
+body.lek-fs{overflow:hidden}body.lek-fs #nySnow{display:none}
+.snote{margin-top:auto;padding:12px 16px;border-left:4px solid #e9c979;background:rgba(233,201,121,.1);border-radius:10px;color:#f3e6c4;font-size:clamp(15px,1.7vw,18px)}#lek.fs .snote{font-size:clamp(16px,2.5vh,26px)}
+.snote:not(:first-child){margin-top:16px}
 .snum{position:absolute;right:22px;top:18px;color:#8fb6ff;font-weight:800;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin:14px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}.kpi i{font-style:normal;font-size:13px;color:var(--mute)}
@@ -1034,16 +1044,22 @@ function slideHTML(L,i){
   if(s.cols)h+=`<div class="scols">${s.cols.map(c=>`<div class="scol"><h3>${esc(c.h)}</h3><ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   if(s.imgs)h+=`<div class="simgs n${s.imgs.length}">${s.imgs.map(m=>`<figure><img src="${esc(m.src)}" alt="${esc(m.cap||'')}" width="${m.w||800}" height="${m.h||500}" loading="lazy">${m.cap?`<figcaption>${esc(m.cap)}</figcaption>`:''}</figure>`).join('')}</div>`;
   if(s.rows)h+=`<table class="srows">${s.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
+  if(s.note)h+=`<p class="snote">${esc(s.note)}</p>`;
   return`<div class="slide${s.accent?' accent':''}"><span class="snum">${i+1} / ${L.slides.length+1}</span><div class="sk">${esc(s.k||'')}</div><h2>${esc(s.t)}</h2>${s.s?`<div class="ss">${esc(s.s)}</div>`:''}${h}</div>`;
 }
 function drawSlide(dir){
   const L=LEK.find(x=>x.id===LS.id);if(!L)return;const n=L.slides.length+1;LS.i=Math.max(0,Math.min(n-1,LS.i));
-  $('#lek').innerHTML=`<div class="lv"><div class="lvh"><a href="#${L.dept||'akademiya'}">← ${L.dept?esc(L.tag):'Академия'} · все лекции</a><b>${esc(L.title)}</b></div><div class="lprog"><i style="width:${(LS.i+1)/n*100}%"></i></div><div id="sbox">${slideHTML(L,LS.i)}</div>
+  $('#lek').innerHTML=`<div class="lv"><div class="lvh"><a href="#${L.dept||'akademiya'}">← ${L.dept?esc(L.tag):'Академия'} · все лекции</a><b>${esc(L.title)}</b><button class="btn ghost lfs" type="button" data-lfs="1">${$('#lek').classList.contains('fs')?'✕ Выйти из полного экрана':'⛶ На весь экран'}</button></div><div class="lprog"><i style="width:${(LS.i+1)/n*100}%"></i></div><div id="sbox">${slideHTML(L,LS.i)}</div>
   <div class="snav"><button class="btn ghost" type="button" data-sl="-1"${LS.i?'':' disabled'}>← Назад</button><span>${LS.i+1} / ${n}</span><button class="btn" type="button" data-sl="1"${LS.i<n-1?'':' disabled'}>${LS.i<n-1?'Далее →':'Конец'}</button></div></div>`;
   if(dir){const el=$('#sbox .slide');el.style.setProperty('--dx',(dir>0?40:-40)+'px');el.classList.add('anim')}
 }
-$('#lek').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(b&&!b.disabled){LS.i+=+b.dataset.sl;drawSlide(+b.dataset.sl)}});
-document.addEventListener('keydown',e=>{if($('#v-lek').hidden||!LS.id||/input|textarea|select/i.test(e.target.tagName))return;if(e.key==='ArrowRight'){LS.i++;drawSlide(1)}else if(e.key==='ArrowLeft'){LS.i--;drawSlide(-1)}});
+function lekFs(on){const el=$('#lek');if(on===undefined)on=!el.classList.contains('fs');el.classList.toggle('fs',on);document.body.classList.toggle('lek-fs',on);
+  try{if(on&&el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  const b=$('#lek [data-lfs]');if(b)b.textContent=on?'✕ Выйти из полного экрана':'⛶ На весь экран'}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#lek').classList.contains('fs'))lekFs(false)});
+addEventListener('hashchange',()=>{if($('#lek').classList.contains('fs')&&!location.hash.startsWith('#lek-'))lekFs(false)});
+$('#lek').addEventListener('click',e=>{if(e.target.closest('[data-lfs]')){lekFs();return}const b=e.target.closest('[data-sl]');if(b&&!b.disabled){LS.i+=+b.dataset.sl;drawSlide(+b.dataset.sl)}});
+document.addEventListener('keydown',e=>{if($('#v-lek').hidden||!LS.id||/input|textarea|select/i.test(e.target.tagName))return;if(e.key==='Escape'&&$('#lek').classList.contains('fs')){lekFs(false);return}if(e.key==='f'||e.key==='F'){lekFs();return}if(e.key==='ArrowRight'){LS.i++;drawSlide(1)}else if(e.key==='ArrowLeft'){LS.i--;drawSlide(-1)}});
 let sx=null;$('#lek').addEventListener('touchstart',e=>{if(e.target.closest('.slide'))sx=e.touches[0].clientX},{passive:true});
 $('#lek').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const d=dx<0?1:-1;LS.i+=d;drawSlide(d)}});
 /* Увдшка — ИИ-помощник */
