@@ -634,7 +634,7 @@ const I={pass:'',dept:'',name:'',tests:[],code:null,res:null,err:'',busy:false,b
 function renderInstr(){
   const box=$('#instr');
   if(!I.dept){box.innerHTML=`<h2>Кабинет инструктора</h2><p class="meta">Вход по паролю отдела. Здесь выдаются одноразовые коды на экзамен и видны результаты курсантов. Пароль не сохраняется: после закрытия вкладки нужно войти снова.</p>
-    <form id="ilogin" style="max-width:420px"><label class="meta" for="ipass">Личный код инструктора</label><input id="ipass" type="password" class="inp" autocomplete="current-password" required>
+    <form id="ilogin" style="max-width:420px"><label class="meta" for="ipass">Личный код инструктора или командира</label><input id="ipass" type="password" class="inp" autocomplete="current-password" required>
     <div class="erow"><button class="btn" type="submit"${I.busy?' disabled':''}>${I.busy?'Вход…':'Войти'}</button></div><div class="msg err" role="alert">${esc(I.err)}</div></form>`;return}
   const res=I.res;
   box.innerHTML=`<h2>Кабинет инструктора</h2><p class="meta">Отдел: <b>${esc(I.name)}</b>${I.me?` · Инструктор: <b>${esc(I.me)}</b>`:''} · <button class="more" type="button" data-out="1" style="margin:0;padding:4px 10px">Выйти</button></p>
@@ -1167,10 +1167,11 @@ for(let i=0;i<N();i++)flakes.push(flake(null,true));
 /* Поверхности, на которых копится снег */
 const COL=2;
 function Surface(get,maxH){this.get=get;this.maxH=maxH;this.h=null;this.n=0}
-Surface.prototype.geo=function(){const g=this.get();if(!g||g.x1-g.x0<20)return null;const n=Math.ceil((g.x1-g.x0)/COL);if(n!==this.n){const old=this.h;this.h=new Float32Array(n);if(old)for(let i=0;i<n;i++)this.h[i]=old[Math.min(old.length-1,Math.round(i*old.length/n))]||0;this.n=n}return g};
+Surface.prototype.geo=function(){const g=this.get();if(!g||g.x1-g.x0<20)return null;const n=Math.ceil((g.x1-g.x0)/COL);if(n!==this.n){const old=this.h;this.h=new Float32Array(n);if(old)for(let i=0;i<n;i++)this.h[i]=old[Math.min(old.length-1,Math.round(i*old.length/n))]||0;else if(this.base)for(let i=0;i<n;i++)this.h[i]=this.base*(0.75+0.25*Math.sin(i*0.09)+0.15*Math.sin(i*0.31+1));this.n=n}return g};
 const surfs=[];
 const sf=document.getElementById('sform');
-if(sf)surfs.push(new Surface(()=>{if(sf.offsetParent===null)return null;const r=sf.getBoundingClientRect();if(r.bottom<0||r.top>H)return null;return{x0:r.left+4,x1:r.right-4,y:x=>r.top+0.5,slope:0}},15));
+if(sf){const R=parseFloat(getComputedStyle(sf).borderTopLeftRadius)||14;const ss=new Surface(()=>{if(sf.offsetParent===null)return null;const r=sf.getBoundingClientRect();if(r.bottom<0||r.top>H)return null;
+  return{x0:r.left,x1:r.right,y:x=>{const e=Math.min(x-r.left,r.right-x);if(e>=R)return r.top+0.5;const q=R-Math.max(0,e);return r.top+R-Math.sqrt(Math.max(0,R*R-q*q))+0.5},slope:0,edge:R}},22);ss.base=7;surfs.push(ss)}
 if(tree){
   TIERS.forEach((t,i)=>{
     const [ay,by,hw]=t;let off0=0;if(i>0){const [pay,pby]=TIERS[i-1];off0=hw*(pby-ay)/(by-ay)}
@@ -1190,7 +1191,7 @@ document.addEventListener('mouseleave',()=>{px=py=-999});
 const puffs=[];
 function land(s,g,x){const i=Math.round((x-g.x0)/COL);const sp=s.slope?3:5;for(let k=-sp;k<=sp;k++){const j=i+k;if(j<0||j>=s.n)continue;s.h[j]=Math.min(s.maxH,s.h[j]+0.8*Math.exp(-k*k/(sp*sp*0.5)))}}
 function relax(s){const h=s.h,n=s.n,lim=s.slope?0.9:1.4;for(let it=0;it<2;it++)for(let i=0;i<n-1;i++){const d=h[i]-h[i+1];if(d>lim){const m=(d-lim)/2;h[i]-=m;h[i+1]+=m}else if(d<-lim){const m=(-d-lim)/2;h[i+1]-=m;h[i]+=m}}
-  const e=Math.min(8,n>>2);for(let i=0;i<e;i++){const cap=s.maxH*(0.35+0.65*i/e);if(h[i]>cap)h[i]=cap;if(h[n-1-i]>cap)h[n-1-i]=cap}}
+  const e=Math.min(s.slope?8:14,n>>2);for(let i=0;i<e;i++){const cap=s.maxH*(s.slope?0.35+0.65*i/e:0.25+0.75*Math.sqrt(i/e));if(h[i]>cap)h[i]=cap;if(h[n-1-i]>cap)h[n-1-i]=cap}}
 function scoop(s,g){if(px<g.x0-10||px>g.x1+10)return;const sp=Math.hypot(pvx,pvy);if(sp<1.2)return;const yy=g.y(px);const i=Math.round((px-g.x0)/COL);const top=yy-(s.h[Math.max(0,Math.min(s.n-1,i))]||0);if(py<top-22||py>yy+10)return;
   const R=Math.round(16/COL);let took=0;for(let k=-R;k<=R;k++){const j=i+k;if(j<0||j>=s.n)continue;const a=Math.min(s.h[j],0.9*(1-Math.abs(k)/R)*Math.min(4,sp/3));s.h[j]-=a;took+=a}
   for(let q=0;q<Math.min(6,took*0.6);q++)puffs.push({x:px+(Math.random()-.5)*24,y:top+Math.random()*4,vx:pvx*0.35+(Math.random()-.5)*2,vy:Math.min(-0.5,pvy*0.25)-Math.random()*2,r:1+Math.random()*1.8,life:60+Math.random()*40})}
@@ -1225,8 +1226,14 @@ function frame(t){
     ctx.lineTo(X(n-1)+(s.slope?0:2),g.y(X(n-1)));
     for(let i=n-1;i>=0;i-=4){const x=X(i);ctx.lineTo(x,g.y(x)+(s.slope?1.2:1.5))}
     ctx.closePath();
-    const gr=ctx.createLinearGradient(0,g.y(X(0))-s.maxH,0,g.y(X(0))+2);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#dfe9f7');
-    ctx.fillStyle=s.slope?'#f3f8ff':gr;ctx.shadowColor='rgba(10,30,70,.25)';ctx.shadowBlur=4;ctx.shadowOffsetY=1;ctx.fill();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle='#fff'}
+    if(s.slope){ctx.fillStyle='#f3f8ff';ctx.shadowColor='rgba(10,30,70,.25)';ctx.shadowBlur=4;ctx.shadowOffsetY=1;ctx.fill()}
+    else{const yb=g.y(X(n>>1)),gr=ctx.createLinearGradient(0,yb-s.maxH,0,yb+2);gr.addColorStop(0,'#ffffff');gr.addColorStop(.55,'#f1f6fd');gr.addColorStop(1,'#c9d8ee');
+      ctx.fillStyle=gr;ctx.shadowColor='rgba(12,35,85,.45)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.fill();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+      /* нижняя кромка — видна на белом поле */
+      ctx.beginPath();for(let i=0;i<n;i+=2){const x=X(i);ctx.lineTo(x,g.y(x)+1)}ctx.strokeStyle='rgba(120,150,195,.55)';ctx.lineWidth=1.2;ctx.stroke();
+      /* блик сверху */
+      ctx.beginPath();for(let i=0;i<n;i+=2){const x=X(i);ctx.lineTo(x,g.y(x)-s.h[i]+1.2)}ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.4;ctx.stroke()}
+    ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle='#fff'}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
