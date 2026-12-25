@@ -103,6 +103,8 @@ body.exam-on #mentBtn,body.exam-on #ment{display:none!important}
 .top{background:var(--blue);color:#fff}
 .stripe{height:6px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 38%,#0a2d66 38% 100%)}
 .brand{display:flex;align-items:center;gap:14px;padding:16px 0 10px}
+.contest.mini{margin:22px auto 0;max-width:460px;background:none;border:0;box-shadow:none;padding:0;text-align:center}
+.ctm-t{font-weight:800;font-size:15px;letter-spacing:.02em;margin-bottom:8px;color:#fff}.ctm-t span{color:#ffd75a;margin-left:6px}.contest.mini .ct-bar{height:10px}
 .contest{margin-top:22px;max-width:760px;background:linear-gradient(135deg,rgba(255,215,90,.16),rgba(255,255,255,.07));border:1px solid rgba(255,215,90,.45);border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .contest .ct-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.contest .ct-h b{font-size:clamp(17px,2vw,21px)}.contest .ct-prize{margin-left:auto;font-weight:900;font-size:clamp(18px,2.4vw,26px);color:#ffd75a;text-shadow:0 0 18px rgba(255,215,90,.45)}
 .contest p{margin:6px 0 10px;color:#dbe6fb;font-size:14.5px}
@@ -180,7 +182,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
       <select id="scope" aria-label="Где искать"><option value="all">Везде</option><option value="ustav">Устав</option><option value="uk">УК</option><option value="koap">КоАП</option><option value="pk">ПК</option><option value="codes">Коды</option></select>
     </form>
     <div class="chips" id="chips"></div>
-    <div class="contest" id="contest" hidden></div>
+    <div class="contest mini" id="contest" hidden></div>
   </div></section>
   <section class="res"><div class="wrap" id="results"></div></section>
   <section class="wrap about"><p>Бакинец — это Леонид Орлов.</p></section>
@@ -800,14 +802,16 @@ function ctHTML(c,full){const pct=Math.min(100,Math.round(c.total/c.goal*1000)/1
   <div class="ct-nums"><span>Проведено <b>${fmtN(c.total)}</b> из ${fmtN(c.goal)} · <b>${pct}%</b></span><span>${left?`Осталось <b>${fmtN(left)}</b>`:'<b>Конкурс активирован</b>'}</span></div>
   ${c.winner?`<div class="ct-win">Победитель рулетки: ${esc(c.winner.name)} (${c.winner.n} экз.)</div>`:''}
   ${c.top.length?`<details${full?' open':''}><summary>Топ-10 инструкторов</summary><ol class="ct-top">${c.top.map(x=>`<li>${esc(x.name)}<span>${x.n}</span></li>`).join('')}</ol></details>`:''}`}
-async function loadContest(){try{CT=await api('/api/contest',{},8000);const el=$('#contest');if(el){el.innerHTML=ctHTML(CT);el.hidden=false}}catch(e){}}
+function ctMini(c){const pct=Math.min(100,Math.round(c.total/c.goal*1000)/10),left=Math.max(0,c.goal-c.total);
+  return`<div class="ctm-t">Конкурс инструкторов <span>${pct}%</span></div><div class="ct-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${c.goal}" aria-valuenow="${c.total}" aria-label="Конкурс инструкторов: проведено ${c.total} из ${c.goal}" title="Проведено ${c.total} из ${c.goal}${left?', осталось '+left:''}"><i style="width:${pct}%"></i></div>`}
+async function loadContest(){try{CT=await api('/api/contest',C.who==='admin'?{pass:C.pass}:{},8000);const el=$('#contest');if(el){el.innerHTML=ctMini(CT);el.hidden=false}}catch(e){}}
 loadContest();setInterval(()=>{if(!document.hidden&&!$('#v-home').hidden)loadContest()},60000);
-function contestAdmin(){if(C.who!=='admin'||!CT)return'';
+function contestAdmin(){if(C.who!=='admin'||!CT||!CT.top)return'';
   return`<div class="box contest" style="max-width:none;margin:0 0 16px">${ctHTML(CT,true)}
   ${!CT.winner?`<div class="roul" id="roul">${CT.top.map((x,i)=>`<span data-ri="${i}">${esc(x.name)}</span>`).join('')}</div><div class="erow"><button class="btn" type="button" data-draw="1"${CT.active?'':' disabled title="Нужно провести '+CT.goal+' экзаменов"'}>🎰 Запустить рулетку</button></div><div class="msg err" id="drerr"></div>`:''}</div>`}
 async function runDraw(btn){btn.disabled=true;$('#drerr').textContent='';let j;try{j=await api('/api/contest',{op:'draw',pass:C.pass})}catch(e){$('#drerr').textContent=e.message;btn.disabled=false;return}
-  const names=CT.top.map(x=>x.name),wi=Math.max(0,names.indexOf(j.winner.name)),sp=[...document.querySelectorAll('#roul span')],n=sp.length;
-  let i=0,steps=n*3+wi,d=55;const tick=()=>{sp.forEach(s=>s.classList.remove('on'));sp[i%n].classList.add('on');if(steps--<=0){sp[i%n].classList.remove('on');sp[i%n].classList.add('win');setTimeout(()=>{CT=j;renderCmd();const el=$('#contest');if(el)el.innerHTML=ctHTML(CT)},2200);return}i++;d=Math.min(420,d*1.07);setTimeout(tick,d)};tick()}
+  const names=(CT.top||[]).map(x=>x.name),wi=Math.max(0,names.indexOf(j.winner.name)),sp=[...document.querySelectorAll('#roul span')],n=sp.length;
+  let i=0,steps=n*3+wi,d=55;const tick=()=>{sp.forEach(s=>s.classList.remove('on'));sp[i%n].classList.add('on');if(steps--<=0){sp[i%n].classList.remove('on');sp[i%n].classList.add('win');setTimeout(()=>{CT=j;renderCmd();const el=$('#contest');if(el)el.innerHTML=ctMini(CT)},2200);return}i++;d=Math.min(420,d*1.07);setTimeout(tick,d)};tick()}
 $('#cmd').addEventListener('click',e=>{const b=e.target.closest('[data-draw]');if(b&&!b.disabled)runDraw(b)});
 
 /* командирам: статистика подразделения */
