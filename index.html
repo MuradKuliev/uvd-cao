@@ -103,6 +103,19 @@ body.exam-on #mentBtn,body.exam-on #ment{display:none!important}
 .top{background:var(--blue);color:#fff}
 .stripe{height:6px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 38%,#0a2d66 38% 100%)}
 .brand{display:flex;align-items:center;gap:14px;padding:16px 0 10px}
+.oz-pr{height:6px;border-radius:99px;background:var(--line,#e3e8f2);overflow:hidden;margin:8px 0 14px}.oz-pr i{display:block;height:100%;background:var(--blue,#1450b8);transition:width .3s}
+.oz-q{font-size:20px;font-weight:700;line-height:1.35;margin:4px 0 12px}
+.oz-ref{background:rgba(20,80,184,.06);border:1px solid rgba(20,80,184,.18);border-radius:12px;padding:10px 14px;margin:0 0 12px;white-space:pre-wrap;line-height:1.5}
+.oz-ref.none{color:var(--muted,#6b7487);font-style:italic}
+.oz-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.oz-g button{min-height:54px;border-radius:12px;border:2px solid transparent;font-weight:800;font-size:15px;cursor:pointer;color:#fff;line-height:1.15}
+.oz-g button small{display:block;font-weight:600;font-size:11.5px;opacity:.9}
+.oz-g [data-ozg="100"]{background:#18884a}.oz-g [data-ozg="75"]{background:#4c9a2a}.oz-g [data-ozg="50"]{background:#c99000}.oz-g [data-ozg="25"]{background:#d9661f}.oz-g [data-ozg="0"]{background:#c62a2a}
+.oz-g button[aria-pressed="true"]{border-color:#0b1a3a;box-shadow:0 0 0 3px rgba(11,26,58,.25);transform:translateY(-1px)}
+.oz-g button:hover{filter:brightness(1.08)}
+.oz-tb td,.oz-tb th{vertical-align:top}.oz-chip{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:800;font-size:13px;color:#fff;white-space:nowrap}
+.oz-v{font-size:22px;font-weight:800;margin:8px 0}
+@media (max-width:560px){.oz-g{grid-template-columns:repeat(2,1fr)}.oz-g [data-ozg="0"]{grid-column:1/-1}.oz-q{font-size:18px}}
 .contest.mini{margin:20px 0 0;max-width:none;width:100%;position:relative;padding:14px 18px 13px;border-radius:16px;text-align:left;color:#fff;
  background:linear-gradient(180deg,rgba(10,22,52,.72),rgba(6,14,36,.82));border:1px solid rgba(255,206,90,.42);
  box-shadow:0 0 0 1px rgba(255,215,90,.08) inset,0 12px 34px rgba(0,0,0,.35),0 0 26px rgba(255,190,60,.12);overflow:hidden}
@@ -676,6 +689,36 @@ window.addEventListener('beforeunload',e=>{if(E.st==='run'){e.preventDefault();e
 
 /* кабинет инструктора */
 const I={pass:'',dept:'',name:'',tests:[],code:null,res:null,err:'',busy:false,by:'',marks:{},editing:{}};
+const OZC={100:'#18884a',75:'#4c9a2a',50:'#c99000',25:'#d9661f',0:'#c62a2a'};
+const ozLbl=g=>g===100?'Принят 100%':g?'Принят на '+g+'%':'Не принят';
+const ozChip=g=>`<span class="oz-chip" style="background:${OZC[g]}">${ozLbl(g)}</span>`;
+const OZ_MEMO=`<details class="ta"><summary>Памятка проведения обзвона</summary><div style="padding:6px 2px;line-height:1.55">
+<b>1. Рассмотрение заявки.</b> Проверь, правильно ли заполнена заявка в подразделение. Если всё верно — поставь реакцию 👀, создай ветку и договорись с сотрудником о времени обзвона. Если сотрудник состоит в другом подразделении (ОСБ, ППС, УУР) — дождись галочки от руководства этого подразделения.<br>
+<b>2. Проведение.</b> Зайди в любой голосовой канал и перекинь туда человека. Задавай вопросы по порядку и отмечай, насколько принят ответ. Клавиши 1–5 — быстрые оценки.<br>
+<b>3. Итог.</b> Проходной процент — 75%. Если меньше — сообщи, что он, к сожалению, не проходит и ему стоит подучить законодательство.<br>
+<b>4. Успешное прохождение.</b> Скажи заполнить по форме свой позывной в канале позывных и уведоми, что ему следует ознакомиться с информацией подразделения.</div></details>`;
+function ozStats(o){let sum=0,mx=0;o.qs.forEach((q,i)=>{if(q.t==='oral'&&o.g[i]!=null){sum+=o.g[i];mx++}});return{pct:mx?Math.round(sum/mx*10)/10:0,done:mx}}
+function ozHTML(){const ot=I.tests.filter(t=>t.oral),o=I.oz;
+  if(!o)return`<div class="box"><h3>Устный обзвон</h3><p class="meta">Читаешь вопрос вслух, видишь эталон и отмечаешь, насколько принят ответ: 100%, 75%, 50%, 25% или не принят. Итог считается сам.</p>${OZ_MEMO}
+  <div class="frm"><label>Обзвон<select id="ozt">${ot.map(t=>`<option value="${t.id}"${I.ozT===t.id?' selected':''}>${esc(t.title)}</option>`).join('')}</select></label><label>Кандидат (Имя Фамилия)<input id="ozn" value="${esc(I.ozN||'')}" placeholder="Иван Иванов" maxlength="60"></label><label>Статик <span class="meta">(необязательно)</span><input id="ozs" value="${esc(I.ozS||'')}" placeholder="000-000" maxlength="7" inputmode="numeric"></label></div>
+  <div class="erow"><button class="btn" type="button" data-ozgo="1"${I.busy?' disabled':''}>Начать обзвон</button></div><div class="msg err" role="alert">${esc(I.ozErr||'')}</div></div>`;
+  const N=o.qs.length,st=ozStats(o);
+  if(o.i<N){const q=o.qs[o.i],gr=q.t==='oral';
+    return`<div class="box"><h3 style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span>Обзвон · ${esc(o.name)}${o.stat?' · '+esc(o.stat):''}</span><span class="meta" style="font-weight:600">Вопрос ${o.i+1} из ${N}${st.done?` · сейчас ${st.pct}%`:''}</span></h3>
+    <div class="oz-pr"><i style="width:${Math.round(o.i/N*100)}%"></i></div>
+    <div class="oz-q">${o.i+1}. ${esc(q.q)}</div>
+    ${gr?(q.ref?`<div class="meta" style="margin-bottom:4px">Эталонный ответ</div><div class="oz-ref">${esc(q.ref)}</div>`:'<div class="oz-ref none">Эталон не задан — оценивай по законодательству.</div>'):'<p class="meta">Вводный вопрос — без оценки. Можно записать ответ.</p>'}
+    <label class="meta" style="display:block">${gr?'Заметка (необязательно)':'Ответ кандидата'}<input class="inp" id="ozno" value="${esc(o.n[o.i]||'')}" maxlength="500" style="margin-top:4px"></label>
+    ${gr?`<div class="oz-g">${[100,75,50,25,0].map(g=>`<button type="button" data-ozg="${g}" aria-pressed="${o.g[o.i]===g}">${g?(g===100?'Принят':g+'%'):'Не принят'}${g?`<small>${g===100?'полностью':'частично'}</small>`:''}</button>`).join('')}</div>`:`<div class="erow"><button class="btn" type="button" data-oznext="1">Дальше →</button></div>`}
+    <div class="erow"><button class="btn ghost" type="button" data-ozback="1"${o.i?'':' disabled'}>← Назад</button>${gr&&o.g[o.i]!=null?'<button class="btn ghost" type="button" data-oznext="1">Дальше →</button>':''}<button class="btn ghost" type="button" data-ozstop="1">Прервать обзвон</button></div></div>`}
+  const pass=st.pct>=o.pass;
+  return`<div class="box"><h3>Итог обзвона · ${esc(o.name)}${o.stat?' · '+esc(o.stat):''}</h3>
+  <div class="oz-v"><span class="${pass?'ok':'bad'}">${pass?'ПРОШЁЛ':'НЕ ПРОШЁЛ'}</span> · ${st.pct}% <span class="meta" style="font-size:15px">(проход от ${o.pass}%)</span></div>
+  <p>${pass?'Скажи кандидату заполнить по форме свой позывной в канале позывных и уведоми, что ему следует ознакомиться с информацией подразделения.':'Сообщи кандидату, что он, к сожалению, не проходит и ему стоит подучить законодательство.'}</p>
+  <div style="overflow-x:auto"><table class="tbl oz-tb"><thead><tr><th>#</th><th>Вопрос</th><th>Оценка</th></tr></thead><tbody>${o.qs.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.q)}${o.n[i]?`<div class="meta">${esc(o.n[i])}</div>`:''}</td><td>${q.t==='oral'?ozChip(o.g[i]):'<span class="meta">без оценки</span>'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="msg err" role="alert">${esc(I.ozErr||'')}</div>
+  <div class="erow">${o.saved?'<span class="ok" style="font-weight:800">✓ Результат сохранён</span><button class="btn" type="button" data-ozreset="1">Новый обзвон</button>':`<button class="btn" type="button" data-ozsave="1"${I.busy?' disabled':''}>${I.busy?'Сохраняю…':'Сохранить результат'}</button><button class="btn ghost" type="button" data-ozback="1">← Изменить оценки</button>`}</div></div>`}
+function ozResHTML(r){return`<details class="ta"><summary>Ответы по вопросам (${r.items.length})</summary><div class="errs">${r.items.map((it,i)=>`<div class="err1"><div class="eq">${i+1}. ${esc(it.q)}</div><div style="margin-top:4px">${it.info?'<span class="meta">без оценки</span>':ozChip(it.g)}${it.note?` <span class="meta">${esc(it.note)}</span>`:''}</div></div>`).join('')}</div></details>`}
 function renderInstr(){
   const box=$('#instr');
   if(!I.dept){const rs=accRoles(['admin','cmd','instr']);
@@ -684,14 +727,15 @@ function renderInstr(){
   const res=I.res;
   const irs=accRoles(['admin','cmd','instr']);
   box.innerHTML=`<h2>Кабинет инструктора</h2><p class="meta">Отдел: <b>${esc(I.name)}</b>${I.me?` · Инструктор: <b>${esc(I.me)}</b>`:''}${irs.length>1?` · <label>Роль <select id="ias" class="inp" style="display:inline-block;width:auto;margin:0;padding:4px 8px;min-height:0">${irs.map(r=>`<option value="${r.id}"${r.id===I.as?' selected':''}>${esc(r.title)}</option>`).join('')}</select></label>`:''}</p>
-  <div class="box"><h3>Выдать код на экзамен</h3>${I.tests.length?`<div class="frm"><label>Экзамен<select id="itest">${I.tests.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></label><label>Кто выдаёт (ИФ инструктора)<input id="iby"${I.me?' readonly title="Личный код инструктора: имя подставляется автоматически"':''} value="${esc(I.by)}" placeholder="Иван Иванов"></label></div>
+  ${I.tests.some(t=>t.oral)?ozHTML():''}
+  <div class="box"><h3>Выдать код на экзамен</h3>${I.tests.some(t=>!t.oral)?`<div class="frm"><label>Экзамен<select id="itest">${I.tests.filter(t=>!t.oral).map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></label><label>Кто выдаёт (ИФ инструктора)<input id="iby"${I.me?' readonly title="Личный код инструктора: имя подставляется автоматически"':''} value="${esc(I.by)}" placeholder="Иван Иванов"></label></div>
   <div class="erow"><button class="btn" type="button" data-gen="1"${I.busy?' disabled':''}>Сгенерировать код</button></div>
   ${I.code?`<div style="margin-top:14px"><div class="meta">${esc(I.code.test)} · действует до ${new Date(I.code.exp).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}, одна попытка</div><div class="bigcode">${esc(I.code.code)}</div><button class="btn ghost" type="button" data-cc="1">Скопировать код</button> <span id="ccd" class="meta"></span></div>`:''}`:'<p class="meta">Для вашего отдела экзаменов пока нет.</p>'}
   <div class="msg err" role="alert">${esc(I.err)}</div></div>
   <div class="box"><h3 style="display:flex;justify-content:space-between;gap:10px;align-items:center">Результаты <button class="btn ghost" type="button" data-load="1">Обновить</button></h3>
-  ${res===null?'<p class="meta">Загрузка…</p>':res.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${res.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%${r.late?' · опоздал':''}${r.leaves?`<br><span class="bad">Покидал экзамен: ${r.leaves} раз(а)</span>`:''}<br><span class="meta">${Math.floor(r.dur/60)} мин ${r.dur%60} с</span>
+  ${res===null?'<p class="meta">Загрузка…</p>':res.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${res.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.oral?'Устный обзвон · ':`${r.score}/${r.max} · `}${r.pct}%${r.late?' · опоздал':''}${r.leaves?`<br><span class="bad">Покидал экзамен: ${r.leaves} раз(а)</span>`:''}<br><span class="meta">${Math.floor(r.dur/60)} мин ${r.dur%60} с</span>
   ${r.texts&&r.texts.length?gradeHTML(r):''}
-  ${r.wrong&&r.wrong.length?`<details class="ta"><summary>Ошибки (${r.wrong.length})</summary><div class="errs">${r.wrong.map((w,i)=>errHTML(w,i)).join('')}</div></details>`:''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>${I.more?`<div class="erow"><button class="btn ghost" type="button" data-lmore="1"${I.lmore?' disabled':''}>${I.lmore?'Загрузка…':'Показать ещё'}</button></div>`:''}`:'<p class="meta">Пока никто не сдавал. Результаты хранятся 60 дней.</p>'}</div>`;
+  ${r.oral&&r.items?ozResHTML(r):r.wrong&&r.wrong.length?`<details class="ta"><summary>Ошибки (${r.wrong.length})</summary><div class="errs">${r.wrong.map((w,i)=>errHTML(w,i)).join('')}</div></details>`:''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>${I.more?`<div class="erow"><button class="btn ghost" type="button" data-lmore="1"${I.lmore?' disabled':''}>${I.lmore?'Загрузка…':'Показать ещё'}</button></div>`:''}`:'<p class="meta">Пока никто не сдавал. Результаты хранятся 60 дней.</p>'}</div>`;
 }
 function gradeHTML(r){
   const m=I.marks[r.id]||(I.marks[r.id]=r.texts.map(t=>t.ok===true?true:t.ok===false?false:null));
@@ -706,17 +750,30 @@ function errHTML(w,i){if(typeof w==='string')return`<div class="err1"><div class
   return`<div class="err1"><div class="eq">${i+1}. ${esc(w.q)}</div><div class="erow2"><span class="elab">Выбрал курсант</span><div>${lst(w.got||[],'bad')}</div></div><div class="erow2"><span class="elab">Правильный ответ</span><div>${lst(w.right||[],'good')}</div></div></div>`}
 function keepOpen(fn){const open=[...document.querySelectorAll('#instr details')].map(d=>d.open),y=scrollY;fn();document.querySelectorAll('#instr details').forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]});scrollTo(0,y)}
 const RPAGE=5;
+function ozNote(){const el=$('#ozno');if(el&&I.oz&&I.oz.i<I.oz.qs.length)I.oz.n[I.oz.i]=el.value.trim()}
 async function loadRes(more){if(!more){I.res=null;I.next=0;I.more=false}I.lmore=true;renderInstr();
   try{const j=await api('/api/results',{pass:I.pass,offset:I.next||0,limit:RPAGE},12000);const seen=new Set((I.res||[]).map(r=>r.id));
     I.res=(I.res||[]).concat(j.results.filter(r=>!seen.has(r.id)));I.more=!!j.more;I.next=j.next||0}
   catch(e){I.err=e.message;if(!I.res)I.res=[]}I.lmore=false;keepOpen(()=>renderInstr())}
 $('#instr').addEventListener('submit',async e=>{if(e.target.id!=='ilogin')return;e.preventDefault();I.busy=true;I.err='';const p=$('#ipass').value;renderInstr();
   try{const j=await api('/api/login',{pass:p});Object.assign(I,{pass:p,dept:j.dept,name:j.name,tests:j.tests,busy:false,me:j.me||'',by:j.me||I.by});loadRes()}catch(err){I.err=err.message;I.busy=false;renderInstr()}});
+document.addEventListener('keydown',e=>{const o=I.oz;if(!o||o.i>=o.qs.length||!$('#instr')||$('#instr').offsetParent===null)return;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const m={'1':100,'2':75,'3':50,'4':25,'5':0}[e.key];const q=o.qs[o.i];if(m!==undefined&&q.t==='oral'){const b=document.querySelector(`#instr [data-ozg="${m}"]`);if(b){e.preventDefault();b.click()}}});
 $('#instr').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.out){Object.assign(I,{pass:'',dept:'',me:'',code:null,res:null,err:'',marks:{},editing:{}});renderInstr()}
   else if(b.dataset.alogin){accOpen('login')}
   else if(b.dataset.iretry){I.err='';renderInstr()}
   else if(b.dataset.gen){I.by=$('#iby').value.trim();const test=$('#itest').value;I.busy=true;I.err='';renderInstr();try{I.code=await api('/api/code',{pass:I.pass,test,by:I.by})}catch(err){I.err=err.message}I.busy=false;renderInstr();const sel=$('#itest');if(sel)sel.value=test}
+  else if(b.dataset.ozgo){I.ozT=$('#ozt').value;I.ozN=$('#ozn').value.trim();I.ozS=$('#ozs').value.trim();I.ozErr='';
+    if(I.ozN.length<3){I.ozErr='Укажи имя и фамилию кандидата';return renderInstr()}if(I.ozS&&!/^\d{3}-\d{3}$/.test(I.ozS)){I.ozErr='Статик — в формате 000-000';return renderInstr()}
+    I.busy=true;renderInstr();try{const j=await api('/api/oral',{pass:I.pass,test:I.ozT,op:'get'});I.oz={test:j.id,title:j.title,pass:j.pass,qs:j.qs,i:0,g:j.qs.map(()=>null),n:j.qs.map(()=>''),name:I.ozN,stat:I.ozS,start:Date.now(),nonce:Math.random().toString(36).slice(2)+Date.now().toString(36)}}catch(err){I.ozErr=err.message}I.busy=false;renderInstr()}
+  else if(b.dataset.ozg!==undefined){const o=I.oz;ozNote();o.g[o.i]=+b.dataset.ozg;renderInstr();setTimeout(()=>{if(I.oz===o&&o.i<o.qs.length){o.i++;keepOpen(()=>renderInstr())}},180)}
+  else if(b.dataset.oznext){ozNote();I.oz.i++;keepOpen(()=>renderInstr())}
+  else if(b.dataset.ozback){ozNote();const o=I.oz;if(o.i>=o.qs.length){o.i=o.qs.length-1;o.saved=false}else if(o.i)o.i--;keepOpen(()=>renderInstr())}
+  else if(b.dataset.ozstop){if(!confirm('Прервать обзвон? Оценки не сохранятся.'))return;I.oz=null;I.ozErr='';renderInstr()}
+  else if(b.dataset.ozreset){I.oz=null;I.ozN='';I.ozS='';I.ozErr='';renderInstr()}
+  else if(b.dataset.ozsave){const o=I.oz;I.busy=true;I.ozErr='';renderInstr();
+    try{await api('/api/oral',{pass:I.pass,test:o.test,op:'save',name:o.name,stat:o.stat,grades:o.g,notes:o.n,nonce:o.nonce,dur:Math.round((Date.now()-o.start)/1000)});o.saved=true;I.busy=false;loadRes();setTimeout(loadContest,300);return}catch(err){I.ozErr=err.message}I.busy=false;renderInstr()}
   else if(b.dataset.load){I.marks={};I.editing={};loadRes()}
   else if(b.dataset.lmore){loadRes(true)}
   else if(b.dataset.gid){const m=I.marks[b.dataset.gid];m[+b.dataset.gi]=b.dataset.gv==='1';keepOpen(()=>renderInstr())}
@@ -757,7 +814,7 @@ function accDlg(){const v=ACC.view,box=$('#abox');const x=`<button class="x" typ
     <div class="erow"><button class="btn" type="submit"${ACC.busy?' disabled':''}>${ACC.busy?'Подожди…':v==='reg'?'Зарегистрироваться':'Войти'}</button></div><div class="msg err" role="alert">${esc(ACC.err)}</div></form>`;return}
   if(v==='pw'){box.innerHTML=`${x}<h3 id="adlgT">Сменить пароль</h3><form id="apwf"><label class="meta" for="aold">Старый пароль</label><input id="aold" type="password" class="inp" autocomplete="current-password" required><label class="meta" for="anew" style="display:block;margin-top:10px">Новый пароль</label><input id="anew" type="password" class="inp" minlength="6" maxlength="64" autocomplete="new-password" required>
     <div class="erow"><button class="btn" type="submit"${ACC.busy?' disabled':''}>Сохранить</button></div><div class="msg err" role="alert">${esc(ACC.err)}</div><div class="msg ok" role="status">${esc(ACC.msg)}</div></form>`;return}
-  if(v==='res'){const R=ACC.res;box.innerHTML=`${x}<h3 id="adlgT">Мои результаты</h3>${R===null?'<p class="meta">Загрузка…</p>':R.length?`<div style="display:grid;gap:8px;max-height:60vh;overflow:auto">${R.map(r=>`<div class="box" style="margin:0;padding:12px 14px"><b>${esc(r.title)}</b><div class="meta">${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${r.by?' · принимал '+esc(r.by):''}</div><div style="margin-top:4px">${r.pass===null?`<b>На проверке</b> · ${r.pct}% без развёрнутых ответов`:`<b class="${r.pass?'ok':'bad'}">${r.pass?'СДАЛ':'НЕ СДАЛ'}</b> · ${r.pct}% из ${r.need}%`}${r.late?' · не уложился во время':''}</div></div>`).join('')}</div>`:'<p class="meta">Пока нет результатов. Здесь видны экзамены, сданные после регистрации.</p>'}${ACC.err?`<div class="msg err">${esc(ACC.err)}</div>`:''}`}}
+  if(v==='res'){const R=ACC.res;box.innerHTML=`${x}<h3 id="adlgT">Мои результаты</h3>${R===null?'<p class="meta">Загрузка…</p>':R.length?`<div style="display:grid;gap:8px;max-height:60vh;overflow:auto">${R.map(r=>`<div class="box" style="margin:0;padding:12px 14px"><b>${esc(r.title)}</b><div class="meta">${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${r.by?' · принимал '+esc(r.by):''}</div><div style="margin-top:4px">${r.oral?`<b class="${r.pass?'ok':'bad'}">${r.pass?'ПРОШЁЛ':'НЕ ПРОШЁЛ'}</b> · устный обзвон · ${r.pct}% из ${r.need}%`:r.pass===null?`<b>На проверке</b> · ${r.pct}% без развёрнутых ответов`:`<b class="${r.pass?'ok':'bad'}">${r.pass?'СДАЛ':'НЕ СДАЛ'}</b> · ${r.pct}% из ${r.need}%`}${r.late?' · не уложился во время':''}</div></div>`).join('')}</div>`:'<p class="meta">Пока нет результатов. Здесь видны экзамены, сданные после регистрации.</p>'}${ACC.err?`<div class="msg err">${esc(ACC.err)}</div>`:''}`}}
 function accOpen(v){ACC.view=v;ACC.err='';ACC.msg='';ACC.menu=false;accBar();accDlg();const d=$('#adlg');if(!d.open)d.showModal();if(v==='res'){ACC.res=null;accDlg();api('/api/acc',{op:'results',token:ACC.token}).then(j=>{ACC.res=j.results;accDlg()}).catch(e=>{ACC.res=[];ACC.err=e.message;accDlg()})}
   setTimeout(()=>{const f=$('#abox input:not([readonly])');if(f)f.focus()},30)}
 function accSet(j){ACC.token=j.token;ACC.user=j.user;accSave();accReset();accBar();examFill();route()}
@@ -879,12 +936,12 @@ function renderCmd(){
   ${tblG('Инструкторы','Кто выдавал код',groupBy(rows,r=>r.by))}
   ${(()=>{const tw=topWrong(rows);return tw.length?`<div class="box"><h3>Самые проблемные вопросы</h3><p class="meta">Где чаще всего ошибаются за этот период. Это темы, которые стоит разобрать на занятиях.</p><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Вопрос</th><th>Экзамен</th><th>Ошиблись</th></tr></thead><tbody>${tw.map(x=>`<tr><td>${esc(x.q)}</td><td class="meta">${esc(x.t)}</td><td><b>${x.n} из ${x.of}</b> · ${Math.round(x.n/x.of*100)}%</td></tr>`).join('')}</tbody></table></div></div>`:''})()}
   ${bad.length?`<div class="box"><h3>Нарушения на экзамене</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Курсант</th><th>Экзамен</th><th>Что</th><th>Итог</th></tr></thead><tbody>${bad.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${r.leaves?`Покидал вкладку: ${r.leaves} раз(а)`:''}${r.leaves&&r.late?'<br>':''}${r.late?'Не уложился во время':''}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span> ${r.pct}%</td></tr>`).join('')}</tbody></table></div></div>`:''}
-  ${rows.length?`<div class="box"><h3>Все попытки за ${pw} (${rows.length})</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  ${rows.length?`<div class="box"><h3>Все попытки за ${pw} (${rows.length})</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.oral?'Устный обзвон · ':`${r.score}/${r.max} · `}${r.pct}%</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div></div>`:''}
   <div class="box"><h3>Активные КД</h3><p class="meta">Курсанты, которые не сдали и ждут час до пересдачи. Если человек вылетел из-за интернета или игры, КД можно снять.</p>
   ${C.cds===null?'<p class="meta">Загрузка…</p>':C.cds.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Статик</th><th>Экзамен</th><th>До</th><th></th></tr></thead><tbody>${C.cds.map(x=>`<tr><td><b>${esc(x.stat)}</b></td><td>${esc(x.title)}</td><td>${new Date(x.until).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</td><td><button class="btn ghost" type="button" data-uncd="${esc(x.key)}" style="min-height:36px;padding:4px 12px">Снять КД</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Сейчас ни у кого нет КД.</p>'}</div>
   <div class="box"><h3>История курсанта</h3><p class="meta">Все попытки человека за 60 дней по статику.</p>
   <form id="chist" class="erow" style="margin-top:6px"><input id="hstat" class="inp" placeholder="123-456" inputmode="numeric" maxlength="7" value="${esc(C.hstat)}" style="max-width:160px;margin:0"><button class="btn" type="submit">Найти</button></form><div class="msg err" role="alert">${esc(C.herr)}</div>
-  ${C.hist===null?'':C.hist.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${C.hist.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.score}/${r.max} · ${r.pct}%${r.leaves?`<br><span class="bad">Покидал: ${r.leaves}</span>`:''}${r.late?'<br><span class="bad">Опоздал</span>':''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Попыток с этим статиком не найдено.</p>'}</div>
+  ${C.hist===null?'':C.hist.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Когда</th><th>Курсант</th><th>Экзамен</th><th>Итог</th><th>Выдал</th></tr></thead><tbody>${C.hist.map(r=>`<tr><td>${new Date(r.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td><span class="${r.pass===true?'ok':r.pass===null?'wait':'bad'}">${r.pass===true?'СДАЛ':r.pass===null?'ПРОВЕРИТЬ':'НЕ СДАЛ'}</span><br>${r.oral?'Устный обзвон · ':`${r.score}/${r.max} · `}${r.pct}%${r.leaves?`<br><span class="bad">Покидал: ${r.leaves}</span>`:''}${r.late?'<br><span class="bad">Опоздал</span>':''}</td><td>${esc(r.by||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Попыток с этим статиком не найдено.</p>'}</div>
   <p class="meta">Результаты хранятся 60 дней.</p>`}`;
 }
 
@@ -899,19 +956,21 @@ function renderTests(){
   <p class="meta">Здесь можно менять вопросы, ответы, время и проходной процент. Изменения сразу видят курсанты на новых попытках; кто уже сдаёт — досдаёт старую версию.</p>
   <div class="msg ok" role="status">${esc(C.tmsg)}</div><div class="msg err" role="alert">${esc(C.terr)}</div>
   ${C.tl===null?'<p class="meta">Загрузка…</p>':C.tl.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Тест</th><th>Отдел</th><th>Вопросов</th><th>Время</th><th>Проход</th><th></th></tr></thead><tbody>${C.tl.map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${esc(DEPN[t.dept]||t.dept)}</td><td>${t.n?t.n+' из '+t.qs.length:t.qs.length}</td><td>${t.time} мин.</td><td>${t.pass}%</td><td style="white-space:nowrap"><button class="btn ghost" type="button" data-tedit="${esc(t.id)}" style="min-height:36px;padding:4px 12px">Изменить</button> <button class="btn ghost" type="button" data-tdel="${esc(t.id)}" style="min-height:36px;padding:4px 12px">Удалить</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Тестов пока нет.</p>'}</div>`}
+const QTO={oral:'Вопрос с оценкой',info:'Вводный, без оценки'};
 function renderEditor(){const t=C.ed;
-  const opts=(q,qi)=>q.t==='text'?'<p class="meta">Ответ курсант пишет своими словами, проверяет инструктор.</p>':q.o.map((o,oi)=>`<div class="erow" style="margin:4px 0;align-items:center;gap:8px;flex-wrap:nowrap">
+  const opts=(q,qi)=>t.oral?(q.t==='oral'?`<label class="meta" style="display:block">Эталонный ответ (видит только инструктор)<textarea class="qtxt" data-tref="${qi}" maxlength="2000" style="min-height:70px;margin-top:4px">${esc(q.ref||'')}</textarea></label>`:'<p class="meta">Инструктор просто записывает ответ, в процент не идёт.</p>'):q.t==='text'?'<p class="meta">Ответ курсант пишет своими словами, проверяет инструктор.</p>':q.o.map((o,oi)=>`<div class="erow" style="margin:4px 0;align-items:center;gap:8px;flex-wrap:nowrap">
     ${q.t==='order'?`<b style="width:26px;flex:none;text-align:right">${oi+1}.</b><button class="btn ghost" type="button" data-toup="${qi}:${oi}" title="Выше" style="min-height:36px;padding:4px 10px;flex:none"${oi?'':' disabled'}>↑</button><button class="btn ghost" type="button" data-todn="${qi}:${oi}" title="Ниже" style="min-height:36px;padding:4px 10px;flex:none"${oi<q.o.length-1?'':' disabled'}>↓</button>`:`<label style="display:flex;align-items:center;gap:6px;flex:none;font-size:14px;cursor:pointer"><input type="${q.t==='one'?'radio':'checkbox'}" name="r${qi}" data-tok="${qi}:${oi}"${q.a.includes(oi)?' checked':''} style="width:20px;height:20px"> верный</label>`}
     <input class="inp" data-topt="${qi}:${oi}" value="${esc(o)}" placeholder="Вариант ${oi+1}" style="margin:0;flex:1">
     <button class="btn ghost" type="button" data-todel="${qi}:${oi}" title="Удалить вариант" style="min-height:36px;padding:4px 10px;flex:none"${q.o.length<=2?' disabled':''}>✕</button></div>`).join('')+(q.o.length<12?`<button class="more" type="button" data-toadd="${qi}" style="margin:6px 0 0">+ вариант</button>`:'');
   return `<div class="box"><h3>${C.edId?'Изменить тест':'Новый тест'}</h3>
   <div class="frm"><label>Название<input class="inp" data-tf="title" value="${esc(t.title)}" maxlength="100"></label>
+  <label>Формат<select data-tf="oral"><option value=""${t.oral?'':' selected'}>Письменный тест по коду</option><option value="1"${t.oral?' selected':''}>Устный обзвон</option></select></label>
   <label>Отдел<select data-tf="dept">${C.tdepts.map(d=>`<option value="${d}"${t.dept===d?' selected':''}>${esc(DEPN[d]||d)}</option>`).join('')}</select></label>
   <label>Время, мин.<input class="inp" type="number" min="1" max="120" data-tf="time" value="${t.time}"></label>
   <label>Проходной процент<input class="inp" type="number" min="1" max="100" data-tf="pass" value="${t.pass}"></label>
   <label>Вопросов в попытке <span class="meta">(0 — все)</span><input class="inp" type="number" min="0" max="${t.qs.length}" data-tf="n" value="${t.n||0}"></label></div></div>
   ${t.qs.map((q,qi)=>`<div class="box"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>Вопрос ${qi+1}</b><span style="display:flex;gap:6px;flex-wrap:wrap">
-    <select data-tqt="${qi}" style="min-height:36px">${Object.entries(QT).map(([k,v])=>`<option value="${k}"${q.t===k?' selected':''}>${v}</option>`).join('')}</select>
+    <select data-tqt="${qi}" style="min-height:36px">${Object.entries(t.oral?QTO:QT).map(([k,v])=>`<option value="${k}"${q.t===k?' selected':''}>${v}</option>`).join('')}</select>
     <button class="btn ghost" type="button" data-tqup="${qi}" style="min-height:36px;padding:4px 10px"${qi?'':' disabled'}>↑</button><button class="btn ghost" type="button" data-tqdn="${qi}" style="min-height:36px;padding:4px 10px"${qi<t.qs.length-1?'':' disabled'}>↓</button>
     <button class="btn ghost" type="button" data-tqdel="${qi}" style="min-height:36px;padding:4px 10px">Удалить вопрос</button></span></div>
     <textarea class="qtxt" data-tq="${qi}" maxlength="600" placeholder="Текст вопроса" style="min-height:70px;margin:8px 0">${esc(q.q)}</textarea>${q.t==='order'?'<p class="meta">Расставь пункты стрелками в правильном порядке сверху вниз. Курсанту они покажутся вперемешку.</p>':q.t==='many'?'<p class="meta">Отметь квадратиками все верные варианты: засчитывается только полностью верный набор.</p>':q.t==='one'?'<p class="meta">Отметь один верный вариант.</p>':''}${opts(q,qi)}</div>`).join('')}
@@ -920,20 +979,24 @@ function renderEditor(){const t=C.ed;
   <div class="erow" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn" type="button" data-tsave="1"${C.busy?' disabled':''}>${C.busy?'Сохраняю…':'Сохранить тест'}</button><button class="btn ghost" type="button" data-tcancel="1">Отмена</button></div>`}
 function keepY(fn){const y=scrollY;fn();scrollTo(0,y)}
 $('#cmd').addEventListener('input',e=>{const el=e.target,t=C.ed;if(!t)return;const d=el.dataset;
+  if(d.tf==='oral')return;
+  if(d.tref!==undefined){t.qs[+d.tref].ref=el.value;return}
   if(d.tf){t[d.tf]=['time','pass','n'].includes(d.tf)?Number(el.value):el.value}
   else if(d.tq!==undefined)t.qs[+d.tq].q=el.value;
   else if(d.topt){const[qi,oi]=d.topt.split(':').map(Number);t.qs[qi].o[oi]=el.value}
   else if(d.tpos){const[qi,oi]=d.tpos.split(':').map(Number);const q=t.qs[qi];const n=Math.round(Number(el.value))-1;if(n>=0&&n<q.o.length){const a=q.a.slice();const cur=a.indexOf(oi);const at=a[n];a[n]=oi;if(cur>=0)a[cur]=at;q.a=a}}});
 $('#cmd').addEventListener('change',e=>{const el=e.target,t=C.ed;if(!t)return;const d=el.dataset;
   if(d.tok){const[qi,oi]=d.tok.split(':').map(Number);const q=t.qs[qi];if(q.t==='one')q.a=[oi];else q.a=el.checked?[...new Set([...q.a,oi])]:q.a.filter(x=>x!==oi)}
+  else if(d.tf==='oral'){t.oral=el.value==='1';t.qs=t.qs.map(q=>t.oral?{q:q.q,t:'oral',ref:''}:{...newQ(),q:q.q});keepY(renderCmd)}
+  else if(d.tqt!==undefined&&t.oral){t.qs[+d.tqt].t=el.value;keepY(renderCmd)}
   else if(d.tqt!==undefined){const q=t.qs[+d.tqt];q.t=el.value;if(q.t==='text'){q.o=[];q.a=[]}else{if(q.o.length<2)q.o=['',''];q.a=q.t==='order'?q.o.map((_,i)=>i):q.t==='one'?[q.a[0]??0]:q.a.filter(x=>x<q.o.length)}keepY(renderCmd)}});
 $('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,t=C.ed;
   if(d.tnew){C.ed={title:'',dept:C.tdepts[0],time:15,pass:80,n:0,qs:[newQ()]};C.edId='';C.terr='';C.tmsg='';renderCmd();scrollTo(0,0)}
-  else if(d.tedit){const x=C.tl.find(z=>z.id===d.tedit);C.ed=JSON.parse(JSON.stringify({title:x.title,dept:x.dept,time:x.time,pass:x.pass,n:x.n||0,qs:x.qs.map(q=>ordNorm({...q,o:[...q.o],a:[...(q.a||[])]}))}));C.edId=x.id;C.terr='';C.tmsg='';renderCmd();scrollTo(0,0)}
+  else if(d.tedit){const x=C.tl.find(z=>z.id===d.tedit);C.ed=JSON.parse(JSON.stringify({title:x.title,dept:x.dept,time:x.time,pass:x.pass,n:x.n||0,...(x.oral?{oral:true}:{}),qs:x.oral?x.qs.map(q=>({...q})):x.qs.map(q=>ordNorm({...q,o:[...q.o],a:[...(q.a||[])]}))}));C.edId=x.id;C.terr='';C.tmsg='';renderCmd();scrollTo(0,0)}
   else if(d.tdel){const x=C.tl.find(z=>z.id===d.tdel);if(!confirm('Удалить тест «'+x.title+'»? Восстановить его будет нельзя.'))return;try{await api('/api/tests',{pass:C.pass,op:'del',id:x.id});C.tmsg='Тест «'+x.title+'» удалён';loadTests();loadCat()}catch(err){C.terr=err.message;renderCmd()}}
   else if(d.tcancel){C.ed=null;C.terr='';renderCmd()}
   else if(!t)return;
-  else if(d.tqadd){t.qs.push(newQ());keepY(renderCmd)}
+  else if(d.tqadd){t.qs.push(t.oral?{q:'',t:'oral',ref:''}:newQ());keepY(renderCmd)}
   else if(d.tqdel!==undefined){if(t.qs.length<=1){C.terr='В тесте должен остаться хотя бы один вопрос';keepY(renderCmd);return}t.qs.splice(+d.tqdel,1);keepY(renderCmd)}
   else if(d.tqup!==undefined){const i=+d.tqup;[t.qs[i-1],t.qs[i]]=[t.qs[i],t.qs[i-1]];keepY(renderCmd)}
   else if(d.tqdn!==undefined){const i=+d.tqdn;[t.qs[i+1],t.qs[i]]=[t.qs[i],t.qs[i+1]];keepY(renderCmd)}
@@ -1113,7 +1176,7 @@ const DEPS=[
 ];
 function renderDeps(){$('#dgrid').innerHTML=DEPS.map(d=>`<a class="dcard" href="#${d.id}"><b>${esc(d.abbr)}</b><strong>${esc(d.name)}</strong><span>${esc(d.about.slice(0,110))}…</span><small>${d.ex.length?'Экзаменов: '+d.ex.length:'Экзамены скоро'} →</small></a>`).join('')}
 let CAT=null;
-function catEx(id,d){if(!CAT)return d.ex;return CAT.filter(t=>t.dept===id).map(t=>({k:t.id,t:t.title,d:`${t.n} ${t.n%10===1&&t.n%100!==11?'вопрос':t.n%10>=2&&t.n%10<=4&&(t.n%100<10||t.n%100>=20)?'вопроса':'вопросов'}, ${t.time} мин., проход от ${t.pass}%`+(t.texts?` · ${t.texts} развёрнутых ответов проверяет инструктор`:'')}))}
+function catEx(id,d){if(!CAT)return d.ex;return CAT.filter(t=>t.dept===id).map(t=>t.oral?{k:t.id,t:t.title,oral:1,d:`Устный обзвон с инструктором в голосовом канале · проход от ${t.pass}%`}:({k:t.id,t:t.title,d:`${t.n} ${t.n%10===1&&t.n%100!==11?'вопрос':t.n%10>=2&&t.n%10<=4&&(t.n%100<10||t.n%100>=20)?'вопроса':'вопросов'}, ${t.time} мин., проход от ${t.pass}%`+(t.texts?` · ${t.texts} развёрнутых ответов проверяет инструктор`:'')}))}
 function loadCat(){api('/api/catalog',{}).then(j=>{CAT=j.tests;const h=location.hash.slice(1);if(DEPS.some(d=>d.id===h))renderDep(h)}).catch(()=>{})}
 function renderDep(id){
   const d=DEPS.find(x=>x.id===id);
@@ -1123,7 +1186,7 @@ function renderDep(id){
     <div class="box"><h3>Полномочия и обязанности</h3><ul>${d.duties.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${d.pos.length?`<div class="box"><h3>Должности</h3><div class="pos">${d.pos.map(p=>`<div><b>${esc(p[0])}</b>${esc(p[1])}</div>`).join('')}</div></div>`:''}
   </div><div>
-    <div class="box"><h3>Экзамены отдела</h3>${(d.ex=catEx(id,d),d.ex).length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p><button class="btn" type="button" data-exam="${x.k}" data-title="${esc(x.t)}">Сдать экзамен</button></div>`).join('')+'<p class="meta">Нужен одноразовый код от инструктора отдела.</p>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
+    <div class="box"><h3>Экзамены отдела</h3>${(d.ex=catEx(id,d),d.ex).length?d.ex.map(x=>`<div class="exm"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p>${x.oral?'<p class="meta">Подай заявку в подразделение — инструктор назначит время.</p>':`<button class="btn" type="button" data-exam="${x.k}" data-title="${esc(x.t)}">Сдать экзамен</button>`}</div>`).join('')+'<p class="meta">Нужен одноразовый код от инструктора отдела.</p>':'<p class="meta">Экзамены этого отдела пока не добавлены. Обратитесь к инструктору подразделения.</p>'}</div>
     <div class="box"><h3>Важно знать</h3><ul>${d.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
   </div></div><div class="box" id="aklekbox" style="margin-top:18px"><h3>Лекции</h3><p class="meta">Учебные презентации ${id==='akademiya'?'для курсантов':'отдела'}. Листай стрелками ← →, свайпом или кнопками.</p><div class="lgrid" id="aklek"><p class="meta">Загрузка…</p></div></div>`;
   lekCards(id);
