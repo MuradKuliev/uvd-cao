@@ -1820,6 +1820,64 @@
 ]
 },
 {
+"id": "grom-force",
+"dept": "grom",
+"tag": "ОСН «Гром»",
+"title": "Применение силы и задержание",
+"sub": "Сила, спецсредства и оружие, порядок задержания, обыск, права задержанного и видеофиксация",
+"slides": [],
+"pics": [
+{
+"src": "img/lek/grom-force/00.webp",
+"alt": "Применение силы и задержание"
+},
+{
+"src": "img/lek/grom-force/01.webp",
+"alt": "Когда можно применять силу"
+},
+{
+"src": "img/lek/grom-force/02.webp",
+"alt": "Электрошокер и дубинка"
+},
+{
+"src": "img/lek/grom-force/03.webp",
+"alt": "Огнестрельное оружие"
+},
+{
+"src": "img/lek/grom-force/04.webp",
+"alt": "Чего нельзя"
+},
+{
+"src": "img/lek/grom-force/05.webp",
+"alt": "Порядок задержания"
+},
+{
+"src": "img/lek/grom-force/06.webp",
+"alt": "Задержание вооружённого"
+},
+{
+"src": "img/lek/grom-force/07.webp",
+"alt": "Личный обыск"
+},
+{
+"src": "img/lek/grom-force/08.webp",
+"alt": "Права задержанного"
+},
+{
+"src": "img/lek/grom-force/09.webp",
+"alt": "Видеофиксация"
+},
+{
+"src": "img/lek/grom-force/10.webp",
+"alt": "Что запомнить"
+},
+{
+"src": "img/lek/grom-force/11.webp",
+"alt": "Вопросы?"
+}
+]
+},
+{
 "id": "uur",
 "dept": "ugro",
 "tag": "УУР",
