@@ -1276,7 +1276,6 @@
 {
 "id": "grom-intro",
 "dept": "grom",
-"logo": "img/lek/grom.webp",
 "tag": "ОСН «Гром»",
 "title": "Вступительная лекция ОСН «Гром»",
 "sub": "Кто мы, как служим и как пройти стажировку",
@@ -1561,12 +1560,73 @@
 ],
 "num": true
 }
+],
+"pics": [
+{
+"src": "img/lek/grom-intro/00.webp",
+"alt": "ОСН «Гром»"
+},
+{
+"src": "img/lek/grom-intro/01.webp",
+"alt": "Что такое ОСН «Гром»"
+},
+{
+"src": "img/lek/grom-intro/02.webp",
+"alt": "«Гром» в составе УВД по ЦАО"
+},
+{
+"src": "img/lek/grom-intro/03.webp",
+"alt": "Должности в отряде"
+},
+{
+"src": "img/lek/grom-intro/04.webp",
+"alt": "Административный арест"
+},
+{
+"src": "img/lek/grom-intro/05.webp",
+"alt": "Арена, Blueberries, казино"
+},
+{
+"src": "img/lek/grom-intro/06.webp",
+"alt": "Форма бойца"
+},
+{
+"src": "img/lek/grom-intro/07.webp",
+"alt": "Маска и жетон"
+},
+{
+"src": "img/lek/grom-intro/08.webp",
+"alt": "Рабочий график"
+},
+{
+"src": "img/lek/grom-intro/09.webp",
+"alt": "Что запрещено сотруднику"
+},
+{
+"src": "img/lek/grom-intro/10.webp",
+"alt": "Налёты и похищения"
+},
+{
+"src": "img/lek/grom-intro/11.webp",
+"alt": "Путь от стажёра до бойца"
+},
+{
+"src": "img/lek/grom-intro/12.webp",
+"alt": "Что нужно выполнить"
+},
+{
+"src": "img/lek/grom-intro/13.webp",
+"alt": "Что запомнить"
+},
+{
+"src": "img/lek/grom-intro/14.webp",
+"alt": "Вопросы?"
+}
 ]
 },
 {
 "id": "grom-post",
 "dept": "grom",
-"logo": "img/lek/grom.webp",
 "tag": "ОСН «Гром»",
 "title": "Поставки",
 "sub": "Как готовиться, как засчитывается поставка и что делать при нападении",
@@ -1718,6 +1778,44 @@
 "Это 2-я лекция стажировки из трёх"
 ],
 "num": true
+}
+],
+"pics": [
+{
+"src": "img/lek/grom-post/00.webp",
+"alt": "Поставки"
+},
+{
+"src": "img/lek/grom-post/01.webp",
+"alt": "ОСН на поставках"
+},
+{
+"src": "img/lek/grom-post/02.webp",
+"alt": "Подготовка"
+},
+{
+"src": "img/lek/grom-post/03.webp",
+"alt": "Как засчитывается поставка"
+},
+{
+"src": "img/lek/grom-post/04.webp",
+"alt": "Колонна и охрана груза"
+},
+{
+"src": "img/lek/grom-post/05.webp",
+"alt": "Если на поставку напали"
+},
+{
+"src": "img/lek/grom-post/06.webp",
+"alt": "Как делать не надо"
+},
+{
+"src": "img/lek/grom-post/07.webp",
+"alt": "Что запомнить"
+},
+{
+"src": "img/lek/grom-post/08.webp",
+"alt": "Вопросы?"
 }
 ]
 }

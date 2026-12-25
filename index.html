@@ -380,6 +380,8 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 body.lek-fs{overflow:hidden}body.lek-fs #nySnow{display:none}
 .snote{margin-top:auto;padding:12px 16px;border-left:4px solid #e9c979;background:rgba(233,201,121,.1);border-radius:10px;color:#f3e6c4;font-size:clamp(15px,1.7vw,18px)}#lek.fs .snote{font-size:clamp(16px,2.5vh,26px)}
 .snote:not(:first-child){margin-top:16px}
+.slide.pic{padding:0;min-height:0;aspect-ratio:16/9;background:#0b1630}.slide.pic:after{display:none}.slide.pic img{display:block;width:100%;height:100%;object-fit:contain}
+#lek.fs #sbox{align-items:center;justify-content:center}#lek.fs .slide.pic{flex:none;padding:0;width:min(100%,calc((100vh - 210px)*16/9));height:auto}
 .snum{position:absolute;right:22px;top:18px;color:#8fb6ff;font-weight:800;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin:14px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{color:var(--mute);font-size:14px}.kpi i{font-style:normal;font-size:13px;color:var(--mute)}
@@ -998,7 +1000,7 @@ function renderDep(id){
 async function lekCards(id){
   if(!LEK){try{LEK=await (await fetch('lectures.json')).json()}catch(e){const g=$('#aklek');if(g)g.innerHTML='<p class="meta">Не удалось загрузить лекции.</p>';return}}
   const my=LEK.filter(l=>(l.dept||'akademiya')===id);if(!my.length){const b=$('#aklekbox');if(b)b.remove();return}
-  const g=$('#aklek');if(g)g.innerHTML=my.map(l=>`<a class="lcard" href="#lek-${l.id}"><b class="tg">${esc(l.tag)}</b><strong>${esc(l.title)}</strong><span>${esc(l.sub)}</span><small>${l.slides.length+1} слайдов · открыть →</small></a>`).join('');
+  const g=$('#aklek');if(g)g.innerHTML=my.map(l=>`<a class="lcard" href="#lek-${l.id}"><b class="tg">${esc(l.tag)}</b><strong>${esc(l.title)}</strong><span>${esc(l.sub)}</span><small>${lekN(l)} слайдов · открыть →</small></a>`).join('');
 }
 function route(){
   let h=location.hash.slice(1)||'home';const lekId=h.startsWith('lek-')?h.slice(4):null;if(lekId)h='lekcii';else if(h==='lekcii'){location.replace('#akademiya');return}
@@ -1030,11 +1032,13 @@ async function renderLek(id){
   LS=LS||{id:null,i:0};const box=$('#lek');
   if(!LEK){box.innerHTML='<p class="meta">Загрузка лекций…</p>';try{LEK=await (await fetch('lectures.json')).json()}catch(e){box.innerHTML='<div class="empty">Не удалось загрузить лекции.</div>';return}}
   const L=id&&LEK.find(x=>x.id===id);
-  if(!L){LS.id=null;box.innerHTML=`<h2>Лекции</h2><p class="meta">Учебные презентации для сотрудников УВД. Листай стрелками ← →, свайпом или кнопками.</p><div class="lgrid">${LEK.map(l=>`<a class="lcard" href="#lek-${l.id}"><b class="tg">${esc(l.tag)}</b><strong>${esc(l.title)}</strong><span>${esc(l.sub)}</span><small>${l.slides.length+1} слайдов · открыть →</small></a>`).join('')}</div>`;return}
+  if(!L){LS.id=null;box.innerHTML=`<h2>Лекции</h2><p class="meta">Учебные презентации для сотрудников УВД. Листай стрелками ← →, свайпом или кнопками.</p><div class="lgrid">${LEK.map(l=>`<a class="lcard" href="#lek-${l.id}"><b class="tg">${esc(l.tag)}</b><strong>${esc(l.title)}</strong><span>${esc(l.sub)}</span><small>${lekN(l)} слайдов · открыть →</small></a>`).join('')}</div>`;return}
   if(LS.id!==id){LS.id=id;LS.i=0}
   drawSlide(0);
 }
+const lekN=L=>L.pics?L.pics.length:L.slides.length+1;
 function slideHTML(L,i){
+  if(L.pics){const m=L.pics[i];return`<div class="slide pic"><img src="${esc(m.src)}" alt="${esc(m.alt||'')}" width="1920" height="1080"></div>`}
   if(i===0)return`<div class="slide cover"><img src="${esc(L.logo||'logo.webp')}" alt=""${L.logo?' class="lg2"':''}><div class="sk">Лекция · ${esc(L.dept?L.tag:'УВД по ЦАО')}</div><h2>${esc(L.title)}</h2><div class="ss">${esc(L.sub)}</div></div>`;
   const s=L.slides[i-1];let h='';
   if(s.lead)h+=`<p class="lead">${esc(s.lead)}</p>`;
@@ -1048,7 +1052,7 @@ function slideHTML(L,i){
   return`<div class="slide${s.accent?' accent':''}"><span class="snum">${i+1} / ${L.slides.length+1}</span><div class="sk">${esc(s.k||'')}</div><h2>${esc(s.t)}</h2>${s.s?`<div class="ss">${esc(s.s)}</div>`:''}${h}</div>`;
 }
 function drawSlide(dir){
-  const L=LEK.find(x=>x.id===LS.id);if(!L)return;const n=L.slides.length+1;LS.i=Math.max(0,Math.min(n-1,LS.i));
+  const L=LEK.find(x=>x.id===LS.id);if(!L)return;const n=lekN(L);LS.i=Math.max(0,Math.min(n-1,LS.i));
   $('#lek').innerHTML=`<div class="lv"><div class="lvh"><a href="#${L.dept||'akademiya'}">← ${L.dept?esc(L.tag):'Академия'} · все лекции</a><b>${esc(L.title)}</b><button class="btn ghost lfs" type="button" data-lfs="1">${$('#lek').classList.contains('fs')?'✕ Выйти из полного экрана':'⛶ На весь экран'}</button></div><div class="lprog"><i style="width:${(LS.i+1)/n*100}%"></i></div><div id="sbox">${slideHTML(L,LS.i)}</div>
   <div class="snav"><button class="btn ghost" type="button" data-sl="-1"${LS.i?'':' disabled'}>← Назад</button><span>${LS.i+1} / ${n}</span><button class="btn" type="button" data-sl="1"${LS.i<n-1?'':' disabled'}>${LS.i<n-1?'Далее →':'Конец'}</button></div></div>`;
   if(dir){const el=$('#sbox .slide');el.style.setProperty('--dx',(dir>0?40:-40)+'px');el.classList.add('anim')}
