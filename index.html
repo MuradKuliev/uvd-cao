@@ -708,8 +708,7 @@ function ozHTML(){const ot=I.tests.filter(t=>t.oral),o=I.oz;
     return`<div class="box"><h3 style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span>Обзвон · ${esc(o.name)}${o.stat?' · '+esc(o.stat):''}</span><span class="meta" style="font-weight:600">Вопрос ${o.i+1} из ${N}${st.done?` · сейчас ${st.pct}%`:''}</span></h3>
     <div class="oz-pr"><i style="width:${Math.round(o.i/N*100)}%"></i></div>
     <div class="oz-q">${o.i+1}. ${esc(q.q)}</div>
-    ${gr?(q.ref?`<div class="meta" style="margin-bottom:4px">Эталонный ответ</div><div class="oz-ref">${esc(q.ref)}</div>`:'<div class="oz-ref none">Эталон не задан — оценивай по законодательству.</div>'):'<p class="meta">Вводный вопрос — без оценки. Можно записать ответ.</p>'}
-    <label class="meta" style="display:block">${gr?'Заметка (необязательно)':'Ответ кандидата'}<input class="inp" id="ozno" value="${esc(o.n[o.i]||'')}" maxlength="500" style="margin-top:4px"></label>
+    ${gr?(q.ref?`<div class="meta" style="margin-bottom:4px">Эталонный ответ</div><div class="oz-ref">${esc(q.ref)}</div>`:'<div class="oz-ref none">Эталон не задан — оценивай по законодательству.</div>'):'<p class="meta">Вводный вопрос — без оценки. Выслушай ответ и жми «Дальше».</p>'}
     ${gr?`<div class="oz-g">${[100,75,50,25,0].map(g=>`<button type="button" data-ozg="${g}" aria-pressed="${o.g[o.i]===g}">${g?(g===100?'Принят':g+'%'):'Не принят'}${g?`<small>${g===100?'полностью':'частично'}</small>`:''}</button>`).join('')}</div>`:`<div class="erow"><button class="btn" type="button" data-oznext="1">Дальше →</button></div>`}
     <div class="erow"><button class="btn ghost" type="button" data-ozback="1"${o.i?'':' disabled'}>← Назад</button>${gr&&o.g[o.i]!=null?'<button class="btn ghost" type="button" data-oznext="1">Дальше →</button>':''}<button class="btn ghost" type="button" data-ozstop="1">Прервать обзвон</button></div></div>`}
   const pass=st.pct>=o.pass;
