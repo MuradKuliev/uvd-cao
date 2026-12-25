@@ -805,7 +805,7 @@ function ctHTML(c,full){const pct=Math.min(100,Math.round(c.total/c.goal*1000)/1
 function ctMini(c){const pct=Math.min(100,Math.round(c.total/c.goal*1000)/10),left=Math.max(0,c.goal-c.total);
   return`<div class="ctm-t">Конкурс инструкторов <span>${pct}%</span></div><div class="ct-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${c.goal}" aria-valuenow="${c.total}" aria-label="Конкурс инструкторов: проведено ${c.total} из ${c.goal}" title="Проведено ${c.total} из ${c.goal}${left?', осталось '+left:''}"><i style="width:${pct}%"></i></div><div class="ctm-n">Проведено экзаменов: <b>${fmtN(c.total)}</b> из ${fmtN(c.goal)}</div>`}
 async function loadContest(){try{CT=await api('/api/contest',C.who==='admin'?{pass:C.pass}:{},8000);const el=$('#contest');if(el){el.innerHTML=ctMini(CT);el.hidden=false}}catch(e){}}
-loadContest();setInterval(()=>{if(!document.hidden&&!$('#v-home').hidden)loadContest()},60000);
+setTimeout(loadContest,0);setInterval(()=>{if(!document.hidden&&!$('#v-home').hidden)loadContest()},60000);
 function contestAdmin(){if(C.who!=='admin'||!CT||!CT.top)return'';
   return`<div class="box contest" style="max-width:none;margin:0 0 16px">${ctHTML(CT,true)}
   ${!CT.winner?`<div class="roul" id="roul">${CT.top.map((x,i)=>`<span data-ri="${i}">${esc(x.name)}</span>`).join('')}</div><div class="erow"><button class="btn" type="button" data-draw="1"${CT.active?'':' disabled title="Нужно провести '+CT.goal+' экзаменов"'}>🎰 Запустить рулетку</button></div><div class="msg err" id="drerr"></div>`:''}</div>`}
