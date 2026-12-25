@@ -680,7 +680,8 @@ $('#exam').addEventListener('click',e=>{
 $('#eform').addEventListener('submit',e=>{e.preventDefault();startExam()});
 $('#edlg').addEventListener('click',e=>{if(e.target.dataset.close||e.target.id==='edlg')$('#edlg').close()});
 $('#ecode').addEventListener('input',e=>{const el=e.target,c=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);el.value=c.length>4?c.slice(0,4)+'-'+c.slice(4):c});
-$('#estat').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d});
+const statFmt=v=>{const d=String(v||'').replace(/\D/g,'').slice(0,6);return d.length>3?d.slice(0,3)+'-'+d.slice(3):d};
+document.addEventListener('input',e=>{const el=e.target;if(!el||!['estat','ast','ozs','hstat'].includes(el.id))return;const v=statFmt(el.value);if(v!==el.value){el.value=v;try{el.setSelectionRange(v.length,v.length)}catch(_){}}},true);
 $('#ename').addEventListener('blur',e=>{e.target.value=e.target.value.trim().replace(/\s+/g,' ').split(' ').map(w=>w.split('-').map(p=>p?p[0].toUpperCase()+p.slice(1).toLowerCase():p).join('-')).join(' ')});
 try{const v=JSON.parse(localStorage.getItem('uvd_exam_id')||'null');if(v){$('#ename').value=v.fio||'';$('#estat').value=v.stat||''}}catch(e){}
 function examFill(){const u=ACC.user;['#ename','#estat'].forEach(s=>{const el=$(s);if(!el)return;el.readOnly=!!u;el.title=u?'Из твоего аккаунта':''});if(u){$('#ename').value=u.name;$('#estat').value=u.stat}}
@@ -821,7 +822,7 @@ function accSet(j){ACC.token=j.token;ACC.user=j.user;accSave();accReset();accBar
 $('#adlg').addEventListener('click',e=>{if(e.target===e.currentTarget){e.currentTarget.close();return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.aclose)$('#adlg').close();else if(b.dataset.aview){ACC.view=b.dataset.aview;ACC.err='';accDlg()}});
 $('#adlg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;ACC.err='';ACC.msg='';
-  if(f.id==='aform'){const reg=ACC.view==='reg',stat=$('#ast').value.trim(),pw=$('#apw').value;
+  if(f.id==='aform'){const reg=ACC.view==='reg',stat=statFmt($('#ast').value),pw=$('#apw').value;
     if(reg&&pw!==$('#apw2').value){ACC.err='Пароли не совпадают';accDlg();return}
     const body=reg?{op:'reg',fn:$('#afn').value.trim(),ln:$('#aln').value.trim(),stat,pw}:{op:'login',stat,pw};
     ACC.busy=true;accDlg();try{const j=await api('/api/acc',body);ACC.busy=false;$('#adlg').close();accSet(j)}catch(err){ACC.busy=false;ACC.err=err.message;accDlg();const k=$('#ast');if(k)k.value=stat}}
