@@ -838,18 +838,23 @@ if(ACC.token)api('/api/acc',{op:'me',token:ACC.token}).then(j=>{ACC.user=j.user;
 /* сотрудники и роли (командование) */
 async function loadUsers(){C.ul=null;C.uerr='';renderCmd();try{const j=await api('/api/users',{pass:C.pass,op:'list'});C.ul=j.users;C.uopts=j.opts}catch(e){C.uerr=e.message;C.ul=[]}renderCmd()}
 function renderUsers(){const q=(C.uq||'').trim().toLowerCase();let L=(C.ul||[]).slice().sort((a,b)=>b.roles.length-a.roles.length||a.name.localeCompare(b.name,'ru'));
+  const isMine=u=>u.roles.some(r=>r.can),uf=C.uf||'mine',nMine=L.filter(isMine).length,nAll=L.length;
+  if(uf==='mine')L=L.filter(isMine);
   if(q)L=L.filter(u=>u.name.toLowerCase().includes(q)||u.stat.includes(q));
   return`<div class="box"><h3>Сотрудники</h3><p class="meta">Все, кто зарегистрировался на сайте. Найди сотрудника по имени или статику и выдай роль. ${cAll()?'Руководство УВД выдаёт любые роли.':'Ты выдаёшь роли только своего подразделения.'}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn${uf==='mine'?'':' ghost'}" data-uf="mine" aria-pressed="${uf==='mine'}">Мои сотрудники (${nMine})</button><button type="button" class="btn${uf==='all'?'':' ghost'}" data-uf="all" aria-pressed="${uf==='all'}">Все сотрудники (${nAll})</button></div>
+  <p class="meta" style="margin:0 0 8px">${uf==='mine'?(cAll()?'Все, у кого есть хоть одна роль.':'Те, у кого есть роль твоего подразделения.')+' Чтобы выдать роль новому человеку — открой «Все сотрудники».':'Все, кто зарегистрировался на сайте.'}</p>
   <input id="uq" class="inp" placeholder="Поиск: имя или статик" value="${esc(C.uq||'')}" style="max-width:340px">
   ${C.unew?`<div class="box" style="margin-top:12px;border-color:var(--blue)"><div class="meta">Новый пароль для <b>${esc(C.unew.name)}</b> (${esc(C.unew.stat)}). Он показывается один раз — отправь сотруднику в личку, пусть потом сменит.</div><div class="bigcode">${esc(C.unew.pw)}</div></div>`:''}
   <div class="msg err" role="alert">${esc(C.uerr||'')}</div>
   ${C.ul===null?'<p class="meta">Загрузка…</p>':L.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Сотрудник</th><th>Роли</th><th>Выдать роль</th><th></th></tr></thead><tbody>${L.slice(0,200).map(u=>`<tr><td><b>${esc(u.name)}</b><div class="meta">${esc(u.stat)}</div></td>
    <td>${u.roles.length?u.roles.map(r=>`<span class="rchip">${esc(r.title)}${r.can?`<button type="button" title="Снять роль" data-urev="${esc(u.stat)}" data-role="${esc(r.id)}">×</button>`:''}</span>`).join(''):'<span class="meta">—</span>'}</td>
    <td>${(C.uopts||[]).length?`<span style="display:flex;gap:6px"><select class="inp" data-usel="${esc(u.stat)}" style="margin:0;min-height:0;padding:6px 8px;max-width:230px"><option value="">Роль…</option>${C.uopts.filter(o=>!u.roles.some(r=>r.id===o.id)).map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select><button class="btn ghost" type="button" data-ugrant="${esc(u.stat)}" style="min-height:0;padding:6px 12px">Выдать</button></span>`:''}</td>
-   <td>${u.manage?`<button class="more" type="button" data-ureset="${esc(u.stat)}" style="margin:0">Сбросить пароль</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">Никого не нашлось.</p>'}</div>`}
+   <td>${u.manage?`<button class="more" type="button" data-ureset="${esc(u.stat)}" style="margin:0">Сбросить пароль</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<p class="meta">${uf==='mine'&&!q?'Пока ни у кого нет ролей твоего подразделения. Найди человека во «Все сотрудники» и выдай роль.':'Никого не нашлось.'}</p>`}</div>`}
 $('#cmd').addEventListener('input',e=>{if(e.target.id!=='uq')return;C.uq=e.target.value;const pos=e.target.selectionStart;renderCmd();const n=$('#uq');if(n){n.focus();n.setSelectionRange(pos,pos)}});
 $('#cmd').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   const upd=u=>{const x=C.ul.find(z=>z.stat===u.stat);if(x)loadUsers()};
+  if(b.dataset.uf){C.uf=b.dataset.uf;keepY(renderCmd);return}
   if(b.dataset.ugrant){const st=b.dataset.ugrant,sel=document.querySelector(`[data-usel="${st}"]`),role=sel&&sel.value;if(!role)return;b.disabled=true;C.uerr='';C.unew=null;
     try{await api('/api/users',{pass:C.pass,op:'grant',stat:st,role});loadUsers()}catch(err){C.uerr=err.message;renderCmd()}}
   else if(b.dataset.urev){const st=b.dataset.urev,role=b.dataset.role,u=C.ul.find(z=>z.stat===st),r=u&&u.roles.find(z=>z.id===role);if(!confirm('Снять роль «'+(r?r.title:role)+'» у '+(u?u.name:st)+'?'))return;C.uerr='';C.unew=null;
