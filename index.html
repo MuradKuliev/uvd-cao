@@ -104,7 +104,7 @@ body.exam-on #mentBtn,body.exam-on #ment{display:none!important}
 .stripe{height:6px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 38%,#0a2d66 38% 100%)}
 .brand{display:flex;align-items:center;gap:14px;padding:16px 0 10px}
 .contest.mini{margin:22px auto 0;max-width:460px;background:none;border:0;box-shadow:none;padding:0;text-align:center}
-.ctm-t{font-weight:800;font-size:15px;letter-spacing:.02em;margin-bottom:8px;color:#fff}.ctm-t span{color:#ffd75a;margin-left:6px}.contest.mini .ct-bar{height:10px}
+.ctm-t{font-weight:800;font-size:15px;letter-spacing:.02em;margin-bottom:8px;color:#fff}.ctm-t span{color:#ffd75a;margin-left:6px}.contest.mini .ct-bar{height:10px}.ctm-n{margin-top:8px;font-size:14px;color:#dbe6fb}.ctm-n b{color:#ffd75a}
 .contest{margin-top:22px;max-width:760px;background:linear-gradient(135deg,rgba(255,215,90,.16),rgba(255,255,255,.07));border:1px solid rgba(255,215,90,.45);border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .contest .ct-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.contest .ct-h b{font-size:clamp(17px,2vw,21px)}.contest .ct-prize{margin-left:auto;font-weight:900;font-size:clamp(18px,2.4vw,26px);color:#ffd75a;text-shadow:0 0 18px rgba(255,215,90,.45)}
 .contest p{margin:6px 0 10px;color:#dbe6fb;font-size:14.5px}
@@ -803,7 +803,7 @@ function ctHTML(c,full){const pct=Math.min(100,Math.round(c.total/c.goal*1000)/1
   ${c.winner?`<div class="ct-win">Победитель рулетки: ${esc(c.winner.name)} (${c.winner.n} экз.)</div>`:''}
   ${c.top.length?`<details${full?' open':''}><summary>Топ-10 инструкторов</summary><ol class="ct-top">${c.top.map(x=>`<li>${esc(x.name)}<span>${x.n}</span></li>`).join('')}</ol></details>`:''}`}
 function ctMini(c){const pct=Math.min(100,Math.round(c.total/c.goal*1000)/10),left=Math.max(0,c.goal-c.total);
-  return`<div class="ctm-t">Конкурс инструкторов <span>${pct}%</span></div><div class="ct-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${c.goal}" aria-valuenow="${c.total}" aria-label="Конкурс инструкторов: проведено ${c.total} из ${c.goal}" title="Проведено ${c.total} из ${c.goal}${left?', осталось '+left:''}"><i style="width:${pct}%"></i></div>`}
+  return`<div class="ctm-t">Конкурс инструкторов <span>${pct}%</span></div><div class="ct-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${c.goal}" aria-valuenow="${c.total}" aria-label="Конкурс инструкторов: проведено ${c.total} из ${c.goal}" title="Проведено ${c.total} из ${c.goal}${left?', осталось '+left:''}"><i style="width:${pct}%"></i></div><div class="ctm-n">Проведено экзаменов: <b>${fmtN(c.total)}</b> из ${fmtN(c.goal)}</div>`}
 async function loadContest(){try{CT=await api('/api/contest',C.who==='admin'?{pass:C.pass}:{},8000);const el=$('#contest');if(el){el.innerHTML=ctMini(CT);el.hidden=false}}catch(e){}}
 loadContest();setInterval(()=>{if(!document.hidden&&!$('#v-home').hidden)loadContest()},60000);
 function contestAdmin(){if(C.who!=='admin'||!CT||!CT.top)return'';
