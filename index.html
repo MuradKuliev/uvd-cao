@@ -103,8 +103,25 @@ body.exam-on #mentBtn,body.exam-on #ment{display:none!important}
 .top{background:var(--blue);color:#fff}
 .stripe{height:6px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 38%,#0a2d66 38% 100%)}
 .brand{display:flex;align-items:center;gap:14px;padding:16px 0 10px}
-.contest.mini{margin:22px auto 0;max-width:460px;background:none;border:0;box-shadow:none;padding:0;text-align:center}
-.ctm-t{font-weight:800;font-size:15px;letter-spacing:.02em;margin-bottom:8px;color:#fff}.ctm-t span{color:#ffd75a;margin-left:6px}.contest.mini .ct-bar{height:10px}.ctm-n{margin-top:8px;font-size:14px;color:#dbe6fb}.ctm-n b{color:#ffd75a}
+.contest.mini{margin:20px 0 0;max-width:none;width:100%;position:relative;padding:14px 18px 13px;border-radius:16px;text-align:left;color:#fff;
+ background:linear-gradient(180deg,rgba(10,22,52,.72),rgba(6,14,36,.82));border:1px solid rgba(255,206,90,.42);
+ box-shadow:0 0 0 1px rgba(255,215,90,.08) inset,0 12px 34px rgba(0,0,0,.35),0 0 26px rgba(255,190,60,.12);overflow:hidden}
+.contest.mini::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffd75a 30%,#fff3c4 50%,#ffd75a 70%,transparent)}
+.ctm-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.ctm-t{display:flex;align-items:center;gap:10px;font-family:'Oswald',var(--font,sans-serif);font-weight:700;font-size:17px;letter-spacing:.16em;text-transform:uppercase;
+ background:linear-gradient(180deg,#fff6d2,#ffd75a 55%,#e9a92c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 6px rgba(255,190,60,.35))}
+.ctm-t svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 0 6px rgba(255,200,80,.6))}
+.ctm-p{font-family:'Oswald',var(--font,sans-serif);font-weight:700;font-size:20px;color:#ffd75a;text-shadow:0 0 12px rgba(255,200,80,.55)}
+.contest.mini .ct-bar{height:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,215,90,.28)}
+.contest.mini .ct-bar i{min-width:0;background:linear-gradient(90deg,#c9861d,#ffd75a 60%,#fff1b8)}
+.contest.mini .ct-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);background-size:220% 100%;animation:ctShine 2.8s linear infinite}
+.contest.mini .ct-bar b{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,215,90,.28)}
+.contest.mini .ct-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,215,90,.10) 50%,transparent 60%);background-size:250% 100%;animation:ctShine 4.5s linear infinite}
+@keyframes ctShine{from{background-position:120% 0}to{background-position:-120% 0}}
+.ctm-f{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:13.5px;color:#c9d6f0}
+.ctm-f b{color:#ffd75a;font-weight:800}
+@media (max-width:560px){.ctm-t{font-size:14px;letter-spacing:.1em}.ctm-p{font-size:17px}.ctm-f{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.contest.mini .ct-bar i::after,.contest.mini .ct-bar::after{animation:none}}
 .contest{margin-top:22px;max-width:760px;background:linear-gradient(135deg,rgba(255,215,90,.16),rgba(255,255,255,.07));border:1px solid rgba(255,215,90,.45);border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .contest .ct-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.contest .ct-h b{font-size:clamp(17px,2vw,21px)}.contest .ct-prize{margin-left:auto;font-weight:900;font-size:clamp(18px,2.4vw,26px);color:#ffd75a;text-shadow:0 0 18px rgba(255,215,90,.45)}
 .contest p{margin:6px 0 10px;color:#dbe6fb;font-size:14.5px}
@@ -794,7 +811,7 @@ function ctHTML(c,full){const pct=Math.min(100,Math.round(c.total/c.goal*1000)/1
   ${c.winner?`<div class="ct-win">Победитель рулетки: ${esc(c.winner.name)} (${c.winner.n} экз.)</div>`:''}
   ${c.top.length?`<details${full?' open':''}><summary>Топ-10 инструкторов</summary><ol class="ct-top">${c.top.map(x=>`<li>${esc(x.name)}<span>${x.n}</span></li>`).join('')}</ol></details>`:''}`}
 function ctMini(c){const pct=Math.min(100,Math.round(c.total/c.goal*1000)/10),left=Math.max(0,c.goal-c.total);
-  return`<div class="ctm-t">Конкурс инструкторов <span>${pct}%</span></div><div class="ct-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${c.goal}" aria-valuenow="${c.total}" aria-label="Конкурс инструкторов: проведено ${c.total} из ${c.goal}" title="Проведено ${c.total} из ${c.goal}${left?', осталось '+left:''}"><i style="width:${pct}%"></i></div><div class="ctm-n">Проведено экзаменов: <b>${fmtN(c.total)}</b> из ${fmtN(c.goal)}</div>`}
+  return`<div class="ctm-h"><div class="ctm-t"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ctg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#ffd75a"/><stop offset="1" stop-color="#d99520"/></linearGradient></defs><path fill="url(#ctg)" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3Zm-1 4v1a2 2 0 0 0 1.4 1.9A5 5 0 0 1 7 8V7H6Zm11 0v1a5 5 0 0 1-.4 1.9A2 2 0 0 0 18 8V7h-1ZM7 20h10v1H7v-1Z"/></svg>Конкурс инструкторов</div><div class="ctm-p">${pct}%</div></div><div class="ct-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${c.goal}" aria-valuenow="${c.total}" aria-label="Конкурс инструкторов: проведено ${c.total} из ${c.goal}" title="Проведено ${c.total} из ${c.goal}${left?', осталось '+left:''}"><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b><i style="width:${pct}%"></i></div><div class="ctm-f"><span>Проведено экзаменов: <b>${fmtN(c.total)}</b> из ${fmtN(c.goal)}</span><span>Призовой фонд: <b>${esc(c.prize||'5 000 000 ₽')}</b></span></div>`}
 async function loadContest(){try{CT=await api('/api/contest',C.who==='admin'?{pass:C.pass}:{},8000);const el=$('#contest');if(el){el.innerHTML=ctMini(CT);el.hidden=false}}catch(e){}}
 setTimeout(loadContest,0);setInterval(()=>{if(!document.hidden&&!$('#v-home').hidden)loadContest()},60000);
 function contestAdmin(){if(C.who!=='admin'||!CT||!CT.top)return'';
